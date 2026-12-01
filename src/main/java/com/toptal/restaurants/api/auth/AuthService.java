@@ -1,0 +1,75 @@
+package com.toptal.restaurants.api.auth;
+
+import com.toptal.restaurants.domain.UserAccount;
+import com.toptal.restaurants.repository.UserAccountRepository;
+import com.toptal.restaurants.security.AccessTokenService;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Objects;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class AuthService {
+
+    private final UserAccountRepository userAccountRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final AccessTokenService accessTokenService;
+
+    public AuthService(
+            UserAccountRepository userAccountRepository,
+            PasswordEncoder passwordEncoder,
+            AuthenticationManager authenticationManager,
+            AccessTokenService accessTokenService) {
+        this.userAccountRepository = userAccountRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.accessTokenService = accessTokenService;
+    }
+
+    @Transactional
+    public UserResponse register(RegisterRequest request) {
+        Objects.requireNonNull(request, "request must not be null");
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new InvalidRegistrationException("Password must not exceed 72 UTF-8 bytes.");
+        }
+        if (userAccountRepository.existsByEmail(email)) {
+            throw new DuplicateAccountException();
+        }
+
+        UserAccount user = new UserAccount(
+                email,
+                passwordEncoder.encode(request.password()),
+                request.role());
+        try {
+            return UserResponse.from(userAccountRepository.saveAndFlush(user));
+        } catch (DataIntegrityViolationException exception) {
+            throw new DuplicateAccountException();
+        }
+    }
+
+    public AccessTokenResponse login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new InvalidCredentialsException();
+        }
+
+        try {
+            authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, request.password()));
+        } catch (AuthenticationException exception) {
+            throw new InvalidCredentialsException();
+        }
+
+        UserAccount account = userAccountRepository.findByEmail(email)
+                .orElseThrow(InvalidCredentialsException::new);
+        return accessTokenService.issue(account);
+    }
+}

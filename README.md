@@ -14,3 +14,20 @@ A Spring Boot REST API for a restaurant review platform.
 ```
 
 On Windows PowerShell, use `.\mvnw.cmd` in place of `./mvnw`.
+
+The application uses PostgreSQL. Configure `DATABASE_URL`, `DATABASE_USERNAME`, and
+`DATABASE_PASSWORD` for a database that is available before starting the application.
+Flyway applies schema migrations at startup.
+
+## Authentication
+
+Register with `POST /api/v1/auth/register`, providing an email, a password between
+12 and 72 characters, and a `REVIEWER` or `OWNER` role. Passwords are stored as BCrypt
+hashes. Sign in with `POST /api/v1/auth/login`; successful login returns a 1-hour
+JWT access token. Send it as `Authorization: Bearer <token>` to protected endpoints.
+
+Set `JWT_SECRET_BASE64` to a Base64-encoded random key of at least 32 bytes before
+starting the application. For example, generate one with `openssl rand -base64 32`.
+Keep the signing key in your environment or deployment secret store, never in source
+control. Use HTTPS outside local development. This API currently issues access tokens
+only; clients must sign in again after a token expires.
