@@ -94,3 +94,11 @@ The geocoding endpoint and User-Agent are configurable with `GEOCODING_BASE_URL`
 for deployment. The default Nominatim client uses request timeouts and spaces requests
 by at least one second per application process. For production traffic, use a geocoding
 service or self-hosted instance with capacity and usage terms appropriate to your deployment.
+
+## Recently viewed restaurants
+
+Reviewers can record a view with `POST /api/v1/restaurants/{restaurantId}/views` and
+retrieve their ten most recently viewed distinct restaurants with
+`GET /api/v1/me/recently-viewed`. Both endpoints require a reviewer JWT. Viewing the
+same restaurant again refreshes its position rather than adding a duplicate; an unknown
+restaurant returns `404`.

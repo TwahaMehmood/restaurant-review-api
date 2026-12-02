@@ -33,7 +33,12 @@ class OpenApiIntegrationTests extends IntegrationTestBase {
                 .andExpect(jsonPath("$.paths['/api/v1/reviews'].post.security[0].bearerAuth").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/restaurants'].post.security[0].bearerAuth").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/restaurants/{id}'].put.security[0].bearerAuth").exists())
-                .andExpect(jsonPath("$.paths['/api/v1/restaurants/{id}'].delete.security[0].bearerAuth").exists());
+                .andExpect(jsonPath("$.paths['/api/v1/restaurants/{id}'].delete.security[0].bearerAuth").exists())
+                .andExpect(jsonPath(
+                        "$.paths['/api/v1/restaurants/{restaurantId}/views'].post.security[0].bearerAuth")
+                        .exists())
+                .andExpect(jsonPath("$.paths['/api/v1/me/recently-viewed'].get.security[0].bearerAuth")
+                        .exists());
 
         mockMvc.perform(get("/swagger-ui/index.html"))
                 .andExpect(status().isOk())

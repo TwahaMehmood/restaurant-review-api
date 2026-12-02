@@ -6,15 +6,11 @@ import com.toptal.restaurants.api.restaurant.RestaurantUpsertRequest;
 import com.toptal.restaurants.domain.Restaurant;
 import com.toptal.restaurants.domain.UserAccount;
 import com.toptal.restaurants.domain.UserRole;
-import com.toptal.restaurants.repository.RestaurantRatingProjection;
 import com.toptal.restaurants.repository.RestaurantRepository;
 import com.toptal.restaurants.repository.UserAccountRepository;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -30,14 +26,17 @@ public class RestaurantService {
     private final RestaurantRepository restaurantRepository;
     private final UserAccountRepository userAccountRepository;
     private final CoordinateResolver coordinateResolver;
+    private final RestaurantResponseMapper restaurantResponseMapper;
 
     public RestaurantService(
             RestaurantRepository restaurantRepository,
             UserAccountRepository userAccountRepository,
-            CoordinateResolver coordinateResolver) {
+            CoordinateResolver coordinateResolver,
+            RestaurantResponseMapper restaurantResponseMapper) {
         this.restaurantRepository = restaurantRepository;
         this.userAccountRepository = userAccountRepository;
         this.coordinateResolver = coordinateResolver;
+        this.restaurantResponseMapper = restaurantResponseMapper;
     }
 
     @Transactional(readOnly = true)
@@ -66,17 +65,14 @@ public class RestaurantService {
                     ? restaurantRepository.findAll(pageable)
                     : restaurantRepository.findByTitleContainingIgnoreCase(normalizedTitle, pageable);
         }
-        Map<UUID, RestaurantRatingProjection> ratings = ratingsFor(restaurants.getContent());
-        return PageResponse.from(restaurants.map(restaurant -> {
-            RestaurantRatingProjection rating = ratings.get(restaurant.getId());
-            return response(restaurant, rating);
-        }));
+        Map<UUID, RestaurantResponse> responses = restaurantResponseMapper.map(restaurants.getContent());
+        return PageResponse.from(restaurants.map(restaurant -> responses.get(restaurant.getId())));
     }
 
     @Transactional(readOnly = true)
     public RestaurantResponse get(UUID id) {
         Restaurant restaurant = findRestaurant(id);
-        return response(restaurant, ratingsFor(List.of(restaurant)).get(restaurant.getId()));
+        return restaurantResponseMapper.map(List.of(restaurant)).get(restaurant.getId());
     }
 
     @Transactional
@@ -93,7 +89,7 @@ public class RestaurantService {
                 request.description().trim(),
                 normalizeAddress(request.address()));
         Restaurant savedRestaurant = restaurantRepository.saveAndFlush(restaurant);
-        return response(savedRestaurant, null);
+        return restaurantResponseMapper.map(List.of(savedRestaurant)).get(savedRestaurant.getId());
     }
 
     @Transactional
@@ -111,7 +107,7 @@ public class RestaurantService {
                 request.description().trim(),
                 normalizeAddress(request.address()));
         Restaurant savedRestaurant = restaurantRepository.saveAndFlush(restaurant);
-        return response(savedRestaurant, ratingsFor(List.of(savedRestaurant)).get(savedRestaurant.getId()));
+        return restaurantResponseMapper.map(List.of(savedRestaurant)).get(savedRestaurant.getId());
     }
 
     @Transactional
@@ -134,25 +130,6 @@ public class RestaurantService {
             throw new AccessDeniedException("Only owner accounts can manage restaurants.");
         }
         return owner;
-    }
-
-    private Map<UUID, RestaurantRatingProjection> ratingsFor(Collection<Restaurant> restaurants) {
-        if (restaurants.isEmpty()) {
-            return Map.of();
-        }
-        return restaurantRepository.findRatingsForRestaurants(
-                        restaurants.stream().map(Restaurant::getId).toList())
-                .stream()
-                .collect(Collectors.toMap(
-                        RestaurantRatingProjection::getRestaurantId,
-                        Function.identity()));
-    }
-
-    private RestaurantResponse response(Restaurant restaurant, RestaurantRatingProjection rating) {
-        return RestaurantResponse.from(
-                restaurant,
-                rating == null ? null : rating.getAverageRating(),
-                rating == null ? 0L : rating.getReviewCount());
     }
 
     private String normalizeAddress(String address) {

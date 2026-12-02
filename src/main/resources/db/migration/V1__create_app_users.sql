@@ -27,7 +27,7 @@ CREATE TABLE reviews (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     restaurant_id UUID NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
     reviewer_id UUID NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-    review_text VARCHAR(5000) NOT NULL,
+    review_text TEXT NOT NULL,
     rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT reviews_restaurant_reviewer_unique UNIQUE (restaurant_id, reviewer_id)
@@ -35,3 +35,17 @@ CREATE TABLE reviews (
 
 CREATE INDEX reviews_created_at_idx ON reviews (created_at DESC, id);
 CREATE INDEX reviews_restaurant_created_idx ON reviews (restaurant_id, created_at DESC, id);
+
+CREATE TABLE recently_viewed_restaurants (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    reviewer_id UUID NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+    restaurant_id UUID NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
+    viewed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT recently_viewed_restaurants_reviewer_restaurant_unique
+        UNIQUE (reviewer_id, restaurant_id)
+);
+
+CREATE INDEX recently_viewed_restaurants_recent_idx
+    ON recently_viewed_restaurants (reviewer_id, viewed_at DESC, id DESC);
+CREATE INDEX recently_viewed_restaurants_restaurant_idx
+    ON recently_viewed_restaurants (restaurant_id);
