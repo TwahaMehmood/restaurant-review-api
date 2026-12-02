@@ -22,7 +22,7 @@ Flyway applies schema migrations at startup.
 ## Authentication
 
 Register with `POST /api/v1/auth/register`, providing an email, a password between
-12 and 72 characters, and a `REVIEWER` or `OWNER` role. Passwords are stored as BCrypt
+4 and 72 characters, and a `REVIEWER` or `OWNER` role. Passwords are stored as BCrypt
 hashes. Sign in with `POST /api/v1/auth/login`; successful login returns a 1-hour
 JWT access token. Send it as `Authorization: Bearer <token>` to protected endpoints.
 
