@@ -77,8 +77,9 @@ Partial title searches use a PostgreSQL `pg_trgm` GIN index on `LOWER(title)`; `
 
 `GET /api/v1/reviews` is public and paginated; optionally filter by `restaurantId`.
 `POST /api/v1/reviews` requires a reviewer JWT and accepts a restaurant ID, nonblank
-review text (up to 5000 characters), and a rating from 1 to 5. A reviewer may create
-one review per restaurant.
+review text with at least 10 non-whitespace characters (up to 5000 characters), and
+an integer rating from 1 to 5. Fractional ratings are rejected with `400`; surrounding
+review-text whitespace is trimmed. A reviewer may create one review per restaurant.
 
 ## Owner restaurant management
 
@@ -88,10 +89,11 @@ restaurant with `PUT /api/v1/restaurants/{id}`, and delete it with
 change another owner's restaurant return `404`.
 
 Create and update requests require a title, preview image URL, description, and a
-location. Supply both `latitude` and `longitude`, or supply an `address` instead; the
-API geocodes addresses using Nominatim. Supplying coordinates and an address together
-is rejected. Invalid coordinates return `400`; addresses with no match return `422`,
-and geocoding-provider failures return `502`.
+location. The preview image URL must be absolute and use HTTPS. Supply both `latitude`
+and `longitude`, or supply an `address` instead; the API geocodes addresses using
+Nominatim. Supplying coordinates and an address together is rejected. Invalid
+coordinates return `400`; addresses with no match return `422`, and geocoding-provider
+failures return `502`.
 
 The geocoding endpoint and User-Agent are configurable with `GEOCODING_BASE_URL` and
 `GEOCODING_USER_AGENT`; configure an identifiable User-Agent with contact information

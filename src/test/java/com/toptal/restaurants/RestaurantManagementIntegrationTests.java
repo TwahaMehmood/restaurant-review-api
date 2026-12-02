@@ -258,6 +258,32 @@ class RestaurantManagementIntegrationTests extends IntegrationTestBase {
         verifyNoInteractions(geocoder);
     }
 
+    @Test
+    void acceptsOnlyAbsoluteHttpsPreviewImageUrls() throws Exception {
+        String ownerToken = registerAndLogin(UserRole.OWNER);
+
+        for (String previewImageUrl : new String[] {
+            "javascript:alert(1)",
+            "http://example.com/image.jpg",
+            "https://"
+        }) {
+            String body = objectMapper.writeValueAsString(new RestaurantPayload(
+                    "Invalid image URL",
+                    previewImageUrl,
+                    "Restaurant description.",
+                    52.52,
+                    13.405,
+                    null));
+            mockMvc.perform(post("/api/v1/restaurants")
+                            .header("Authorization", "Bearer " + ownerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest());
+        }
+
+        verifyNoInteractions(geocoder);
+    }
+
     private String registerAndLogin(UserRole role) throws Exception {
         String email = role.name().toLowerCase() + "-" + UUID.randomUUID() + "@example.com";
         mockMvc.perform(post("/api/v1/auth/register")
