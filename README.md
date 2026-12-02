@@ -32,6 +32,20 @@ Keep the signing key in your environment or deployment secret store, never in so
 control. Use HTTPS outside local development. This API currently issues access tokens
 only; clients must sign in again after a token expires.
 
+## Run with Docker Compose
+
+Copy `.env.example` to `.env`, then set `JWT_SECRET_BASE64` to the output of
+`openssl rand -base64 32`. Start PostgreSQL and the API image with:
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://localhost:8080`; Compose waits for PostgreSQL and the
+API exposes a health check at `/actuator/health`. Flyway creates the schema on startup.
+The database volume persists when containers stop; `docker compose down -v` also deletes
+that local database data. The default database credentials are for local development only.
+
 ## API documentation
 
 With the application running, open `http://localhost:8080/swagger-ui.html` for Swagger
