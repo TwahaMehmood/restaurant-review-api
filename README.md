@@ -32,6 +32,12 @@ Keep the signing key in your environment or deployment secret store, never in so
 control. Use HTTPS outside local development. This API currently issues access tokens
 only; clients must sign in again after a token expires.
 
+## API documentation
+
+With the application running, open `http://localhost:8080/swagger-ui.html` for Swagger
+UI or `http://localhost:8080/v3/api-docs` for the generated OpenAPI document. Both are
+public and can be disabled by setting `SWAGGER_ENABLED=false`.
+
 ## Restaurant listing
 
 `GET /api/v1/restaurants` is public and returns a page with zero-based `page` (default
