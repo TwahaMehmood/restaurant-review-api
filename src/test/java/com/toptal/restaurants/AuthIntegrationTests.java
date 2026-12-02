@@ -56,32 +56,6 @@ class AuthIntegrationTests extends IntegrationTestBase {
     private ObjectMapper objectMapper;
 
     @Test
-    void registersAccountWithCaseInsensitiveRoleEmailAndHashedPassword() throws Exception {
-        String email = "Test-" + UUID.randomUUID() + "@Example.COM";
-        String normalizedEmail = email.toLowerCase(Locale.ROOT);
-        String body = """
-                {
-                  "email": "%s",
-                  "password": "%s",
-                  "role": "owner"
-                }
-                """.formatted(email, PASSWORD);
-
-        mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email", is(normalizedEmail)))
-                .andExpect(jsonPath("$.role", is("OWNER")))
-                .andExpect(jsonPath("$.password").doesNotExist())
-                .andExpect(jsonPath("$.passwordHash").doesNotExist());
-
-        UserAccount account = userAccountRepository.findByEmail(normalizedEmail).orElseThrow();
-        assertTrue(passwordEncoder.matches(PASSWORD, account.getPasswordHash()));
-        assertNotEquals(PASSWORD, account.getPasswordHash());
-    }
-
-    @Test
     void registersAccountWithNormalizedEmailAndHashedPassword() throws Exception {
         String email = "Test-" + UUID.randomUUID() + "@Example.COM";
         String normalizedEmail = email.toLowerCase(Locale.ROOT);
