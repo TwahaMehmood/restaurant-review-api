@@ -29,6 +29,8 @@ public class DemoDataSeeder implements ApplicationRunner {
     static final String SECOND_REVIEWER_EMAIL = "demo.reviewer2@example.test";
     static final String SECOND_REVIEWER_PASSWORD = "LocalReviewerTwo123!";
 
+    private static final String PLACEHOLDER_IMAGE_URL = "https://example.com/images/restaurant.jpg";
+
     private static final Logger LOGGER = LoggerFactory.getLogger(DemoDataSeeder.class);
 
     private final UserAccountRepository userAccountRepository;
@@ -59,11 +61,26 @@ public class DemoDataSeeder implements ApplicationRunner {
                 SECOND_REVIEWER_EMAIL, SECOND_REVIEWER_PASSWORD, UserRole.REVIEWER);
 
         Restaurant berlinBistro = ensureRestaurant(
-                owner, "Alexanderplatz Bistro", 52.5219, 13.4132, "Berlin, Germany");
+                owner,
+                "Alexanderplatz Bistro",
+                "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80",
+                52.5219,
+                13.4132,
+                "Berlin, Germany");
         Restaurant kreuzbergTable = ensureRestaurant(
-                owner, "Kreuzberg Table", 52.4994, 13.4031, "Kreuzberg, Berlin, Germany");
+                owner,
+                "Kreuzberg Table",
+                "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=80",
+                52.4994,
+                13.4031,
+                "Kreuzberg, Berlin, Germany");
         Restaurant hamburgGrill = ensureRestaurant(
-                owner, "Hamburg Harbor Grill", 53.5461, 9.9661, "Hamburg, Germany");
+                owner,
+                "Hamburg Harbor Grill",
+                "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80",
+                53.5461,
+                9.9661,
+                "Hamburg, Germany");
 
         ensureReview(berlinBistro, reviewer, "Excellent service and a memorable meal.", 5);
         ensureReview(berlinBistro, secondReviewer, "Great food and a lively atmosphere.", 4);
@@ -92,12 +109,29 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     private Restaurant ensureRestaurant(
-            UserAccount owner, String title, double latitude, double longitude, String address) {
+            UserAccount owner,
+            String title,
+            String previewImageUrl,
+            double latitude,
+            double longitude,
+            String address) {
         return restaurantRepository.findByOwner_IdAndTitle(owner.getId(), title)
+                .map(existing -> {
+                    if (PLACEHOLDER_IMAGE_URL.equals(existing.getPreviewImageUrl())) {
+                        existing.updateDetails(
+                                existing.getTitle(),
+                                previewImageUrl,
+                                existing.getLatitude(),
+                                existing.getLongitude(),
+                                existing.getDescription(),
+                                existing.getAddress());
+                    }
+                    return existing;
+                })
                 .orElseGet(() -> restaurantRepository.saveAndFlush(new Restaurant(
                         owner,
                         title,
-                        "https://example.com/images/restaurant.jpg",
+                        previewImageUrl,
                         latitude,
                         longitude,
                         "Demo restaurant for local API testing.",
