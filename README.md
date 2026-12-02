@@ -46,6 +46,13 @@ API exposes a health check at `/actuator/health`. Flyway creates the schema on s
 The database volume persists when containers stop; `docker compose down -v` also deletes
 that local database data. The default database credentials are for local development only.
 
+## Logging
+
+Console logs use structured Logstash JSON. Each response includes an `X-Correlation-ID`
+that is generated when the request does not provide a valid one; the ID is also attached
+to request-completion log events. Request logs include the method, path, status, and
+duration, but not request bodies or authorization headers.
+
 ## API documentation
 
 With the application running, open `http://localhost:8080/swagger-ui.html` for Swagger
