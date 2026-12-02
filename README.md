@@ -31,3 +31,11 @@ starting the application. For example, generate one with `openssl rand -base64 3
 Keep the signing key in your environment or deployment secret store, never in source
 control. Use HTTPS outside local development. This API currently issues access tokens
 only; clients must sign in again after a token expires.
+
+## Restaurant listing
+
+`GET /api/v1/restaurants` is public and returns a page with zero-based `page` (default
+`0`) and `size` (default `20`, maximum `100`). Use `title` for a case-insensitive
+partial title match. To search by distance, pass `latitude`, `longitude`, and
+`radiusMiles` together; coordinates must be valid and the radius must be greater than
+zero and no more than 1000 miles. Title and radius filters can be combined.

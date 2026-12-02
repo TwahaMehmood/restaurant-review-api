@@ -126,7 +126,7 @@ class AuthIntegrationTests extends IntegrationTestBase {
         String reviewerToken = loginToken(reviewerEmail, PASSWORD);
 
         mockMvc.perform(get("/api/v1/restaurants"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/v1/restaurants"))
                 .andExpect(status().isUnauthorized());
@@ -135,7 +135,7 @@ class AuthIntegrationTests extends IntegrationTestBase {
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/v1/restaurants")
                         .header("Authorization", "Bearer " + ownerToken))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isMethodNotAllowed());
 
         mockMvc.perform(post("/api/v1/reviews")
                         .header("Authorization", "Bearer " + ownerToken))

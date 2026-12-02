@@ -3,6 +3,7 @@ package com.toptal.restaurants.api;
 import com.toptal.restaurants.api.auth.DuplicateAccountException;
 import com.toptal.restaurants.api.auth.InvalidCredentialsException;
 import com.toptal.restaurants.api.auth.InvalidRegistrationException;
+import com.toptal.restaurants.service.InvalidRequestException;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -26,6 +27,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     ProblemDetail handleInvalidCredentials(InvalidCredentialsException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    ProblemDetail handleInvalidRequest(InvalidRequestException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
