@@ -1,6 +1,7 @@
 package com.toptal.restaurants;
 
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,9 @@ class RestaurantListingIntegrationTests extends IntegrationTestBase {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     @Transactional
@@ -97,6 +102,43 @@ class RestaurantListingIntegrationTests extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements", is(1)))
                 .andExpect(jsonPath("$.content[0].title", is("Berlin Bistro")));
+    }
+
+    @Test
+    @Transactional
+    void treatsLikeWildcardsAsLiteralCharactersAndInstallsTrigramIndex() throws Exception {
+        createRestaurant("100% Fresh", 52.52, 13.405);
+        createRestaurant("100x Fresh", 52.52, 13.405);
+        createRestaurant("Wild_card House", 52.52, 13.405);
+        createRestaurant("WildXcard House", 52.52, 13.405);
+
+        mockMvc.perform(get("/api/v1/restaurants").param("title", "%"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements", is(1)))
+                .andExpect(jsonPath("$.content[0].title", is("100% Fresh")));
+
+        mockMvc.perform(get("/api/v1/restaurants")
+                        .param("title", "_")
+                        .param("latitude", "52.52")
+                        .param("longitude", "13.405")
+                        .param("radiusMiles", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements", is(1)))
+                .andExpect(jsonPath("$.content[0].title", is("Wild_card House")));
+
+        Boolean indexExists = jdbcTemplate.queryForObject(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM pg_indexes
+                    WHERE schemaname = current_schema()
+                      AND indexname = 'restaurants_title_trgm_idx'
+                      AND indexdef ILIKE '%USING gin%'
+                      AND indexdef ILIKE '%gin_trgm_ops%'
+                )
+                """,
+                Boolean.class);
+        assertEquals(Boolean.TRUE, indexExists);
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.toptal.restaurants.service;
 import com.toptal.restaurants.api.PageResponse;
 import com.toptal.restaurants.api.restaurant.RestaurantResponse;
 import com.toptal.restaurants.api.restaurant.RestaurantUpsertRequest;
+import com.toptal.restaurants.domain.AuditAction;
 import com.toptal.restaurants.domain.Restaurant;
 import com.toptal.restaurants.domain.UserAccount;
 import com.toptal.restaurants.domain.UserRole;
@@ -27,16 +28,19 @@ public class RestaurantService {
     private final UserAccountRepository userAccountRepository;
     private final CoordinateResolver coordinateResolver;
     private final RestaurantResponseMapper restaurantResponseMapper;
+    private final AuditService auditService;
 
     public RestaurantService(
             RestaurantRepository restaurantRepository,
             UserAccountRepository userAccountRepository,
             CoordinateResolver coordinateResolver,
-            RestaurantResponseMapper restaurantResponseMapper) {
+            RestaurantResponseMapper restaurantResponseMapper,
+            AuditService auditService) {
         this.restaurantRepository = restaurantRepository;
         this.userAccountRepository = userAccountRepository;
         this.coordinateResolver = coordinateResolver;
         this.restaurantResponseMapper = restaurantResponseMapper;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -53,17 +57,24 @@ public class RestaurantService {
         Page<Restaurant> restaurants;
         if (hasLocationFilter) {
             validateLocationFilter(latitude, longitude, radiusMiles);
-            restaurants = restaurantRepository.findWithinRadius(
-                    normalizedTitle,
-                    latitude,
-                    longitude,
-                    radiusMiles * METERS_PER_MILE,
-                    Pagination.unsorted(page, size));
-        } else {
-            Pageable pageable = Pagination.pageable(page, size);
+            Pageable pageable = Pagination.unsorted(page, size);
             restaurants = normalizedTitle == null
-                    ? restaurantRepository.findAll(pageable)
-                    : restaurantRepository.findByTitleContainingIgnoreCase(normalizedTitle, pageable);
+                    ? restaurantRepository.findWithinRadius(
+                            latitude,
+                            longitude,
+                            radiusMiles * METERS_PER_MILE,
+                            pageable)
+                    : restaurantRepository.findWithinRadiusAndTitle(
+                            titlePattern(normalizedTitle),
+                            latitude,
+                            longitude,
+                            radiusMiles * METERS_PER_MILE,
+                            pageable);
+        } else {
+            Pageable pageable = Pagination.unsorted(page, size);
+            restaurants = normalizedTitle == null
+                    ? restaurantRepository.findAll(Pagination.pageable(page, size))
+                    : restaurantRepository.findByTitlePattern(titlePattern(normalizedTitle), pageable);
         }
         Map<UUID, RestaurantResponse> responses = restaurantResponseMapper.map(restaurants.getContent());
         return PageResponse.from(restaurants.map(restaurant -> responses.get(restaurant.getId())));
@@ -89,6 +100,7 @@ public class RestaurantService {
                 request.description().trim(),
                 normalizeAddress(request.address()));
         Restaurant savedRestaurant = restaurantRepository.saveAndFlush(restaurant);
+        auditService.record(owner.getId(), AuditAction.RESTAURANT_CREATED, "RESTAURANT", savedRestaurant.getId());
         return restaurantResponseMapper.map(List.of(savedRestaurant)).get(savedRestaurant.getId());
     }
 
@@ -107,6 +119,7 @@ public class RestaurantService {
                 request.description().trim(),
                 normalizeAddress(request.address()));
         Restaurant savedRestaurant = restaurantRepository.saveAndFlush(restaurant);
+        auditService.record(owner.getId(), AuditAction.RESTAURANT_UPDATED, "RESTAURANT", savedRestaurant.getId());
         return restaurantResponseMapper.map(List.of(savedRestaurant)).get(savedRestaurant.getId());
     }
 
@@ -115,6 +128,7 @@ public class RestaurantService {
         UserAccount owner = findOwner(ownerId);
         Restaurant restaurant = restaurantRepository.findByIdAndOwner_Id(id, owner.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant was not found."));
+        auditService.record(owner.getId(), AuditAction.RESTAURANT_DELETED, "RESTAURANT", restaurant.getId());
         restaurantRepository.delete(restaurant);
     }
 
@@ -134,6 +148,12 @@ public class RestaurantService {
 
     private String normalizeAddress(String address) {
         return address == null || address.isBlank() ? null : address.trim();
+    }
+
+    private String titlePattern(String title) {
+        return "%"
+                + title.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+                + "%";
     }
 
     private void validateLocationFilter(Double latitude, Double longitude, Double radiusMiles) {

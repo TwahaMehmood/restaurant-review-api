@@ -51,7 +51,9 @@ that local database data. The default database credentials are for local develop
 Console logs use structured Logstash JSON. Each response includes an `X-Correlation-ID`
 that is generated when the request does not provide a valid one; the ID is also attached
 to request-completion log events. Request logs include the method, path, status, and
-duration, but not request bodies or authorization headers.
+duration, but not request bodies or authorization headers. The application writes logs
+to standard output/error, not to a file; Docker captures them, and they can be viewed
+with `docker compose logs -f app`.
 
 ## API documentation
 
@@ -68,6 +70,8 @@ partial title match. To search by distance, pass `latitude`, `longitude`, and
 zero and no more than 1000 miles. Title and radius filters can be combined. Each result
 includes an average rating calculated from its reviews and a review count; unrated
 restaurants have `averageRating: null` and `reviewCount: 0`.
+Partial title searches use a PostgreSQL `pg_trgm` GIN index on `LOWER(title)`; `%` and
+`_` supplied by clients are treated literally.
 
 ## Reviews
 
@@ -102,3 +106,10 @@ retrieve their ten most recently viewed distinct restaurants with
 `GET /api/v1/me/recently-viewed`. Both endpoints require a reviewer JWT. Viewing the
 same restaurant again refreshes its position rather than adding a duplicate; an unknown
 restaurant returns `404`.
+
+## Audit events
+
+Account registration, restaurant create/update/delete, and review creation are
+transactionally recorded in the `audit_events` table with the actor, target, timestamp,
+and request correlation ID. Audit events are persisted for database inspection and are
+not exposed through an API endpoint.

@@ -1,8 +1,10 @@
 package com.toptal.restaurants.api.auth;
 
+import com.toptal.restaurants.domain.AuditAction;
 import com.toptal.restaurants.domain.UserAccount;
 import com.toptal.restaurants.repository.UserAccountRepository;
 import com.toptal.restaurants.security.AccessTokenService;
+import com.toptal.restaurants.service.AuditService;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Objects;
@@ -21,16 +23,19 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final AccessTokenService accessTokenService;
+    private final AuditService auditService;
 
     public AuthService(
             UserAccountRepository userAccountRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            AccessTokenService accessTokenService) {
+            AccessTokenService accessTokenService,
+            AuditService auditService) {
         this.userAccountRepository = userAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.accessTokenService = accessTokenService;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -48,11 +53,14 @@ public class AuthService {
                 email,
                 passwordEncoder.encode(request.password()),
                 request.role());
+        UserAccount savedUser;
         try {
-            return UserResponse.from(userAccountRepository.saveAndFlush(user));
+            savedUser = userAccountRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {
             throw new DuplicateAccountException();
         }
+        auditService.record(savedUser.getId(), AuditAction.ACCOUNT_REGISTERED, "USER", savedUser.getId());
+        return UserResponse.from(savedUser);
     }
 
     public AccessTokenResponse login(LoginRequest request) {

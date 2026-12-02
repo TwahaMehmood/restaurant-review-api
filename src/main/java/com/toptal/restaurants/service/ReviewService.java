@@ -3,6 +3,7 @@ package com.toptal.restaurants.service;
 import com.toptal.restaurants.api.PageResponse;
 import com.toptal.restaurants.api.review.CreateReviewRequest;
 import com.toptal.restaurants.api.review.ReviewResponse;
+import com.toptal.restaurants.domain.AuditAction;
 import com.toptal.restaurants.domain.RestaurantReview;
 import com.toptal.restaurants.domain.UserAccount;
 import com.toptal.restaurants.domain.UserRole;
@@ -22,14 +23,17 @@ public class ReviewService {
     private final RestaurantReviewRepository reviewRepository;
     private final RestaurantRepository restaurantRepository;
     private final UserAccountRepository userAccountRepository;
+    private final AuditService auditService;
 
     public ReviewService(
             RestaurantReviewRepository reviewRepository,
             RestaurantRepository restaurantRepository,
-            UserAccountRepository userAccountRepository) {
+            UserAccountRepository userAccountRepository,
+            AuditService auditService) {
         this.reviewRepository = reviewRepository;
         this.restaurantRepository = restaurantRepository;
         this.userAccountRepository = userAccountRepository;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -59,14 +63,17 @@ public class ReviewService {
                 reviewer,
                 request.reviewText().trim(),
                 request.rating());
+        RestaurantReview savedReview;
         try {
-            return ReviewResponse.from(reviewRepository.saveAndFlush(review));
+            savedReview = reviewRepository.saveAndFlush(review);
         } catch (DataIntegrityViolationException exception) {
             if (isDuplicateReviewViolation(exception)) {
                 throw new DuplicateReviewException(exception);
             }
             throw exception;
         }
+        auditService.record(reviewer.getId(), AuditAction.REVIEW_CREATED, "REVIEW", savedReview.getId());
+        return ReviewResponse.from(savedReview);
     }
 
     private boolean isDuplicateReviewViolation(DataIntegrityViolationException exception) {

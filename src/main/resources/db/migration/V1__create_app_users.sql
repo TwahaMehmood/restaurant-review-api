@@ -22,6 +22,8 @@ CREATE TABLE restaurants (
 
 CREATE INDEX restaurants_owner_id_idx ON restaurants (owner_id);
 CREATE INDEX restaurants_lat_lng_idx ON restaurants (latitude, longitude);
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX restaurants_title_trgm_idx ON restaurants USING GIN (LOWER(title) gin_trgm_ops);
 
 CREATE TABLE reviews (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -49,3 +51,23 @@ CREATE INDEX recently_viewed_restaurants_recent_idx
     ON recently_viewed_restaurants (reviewer_id, viewed_at DESC, id DESC);
 CREATE INDEX recently_viewed_restaurants_restaurant_idx
     ON recently_viewed_restaurants (restaurant_id);
+
+CREATE TABLE audit_events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    occurred_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    actor_user_id UUID REFERENCES app_users(id) ON DELETE SET NULL,
+    action VARCHAR(48) NOT NULL CHECK (action IN (
+        'ACCOUNT_REGISTERED',
+        'RESTAURANT_CREATED',
+        'RESTAURANT_UPDATED',
+        'RESTAURANT_DELETED',
+        'REVIEW_CREATED'
+    )),
+    target_type VARCHAR(32) NOT NULL,
+    target_id UUID NOT NULL,
+    correlation_id VARCHAR(128)
+);
+
+CREATE INDEX audit_events_actor_time_idx ON audit_events (actor_user_id, occurred_at DESC);
+CREATE INDEX audit_events_target_idx ON audit_events (target_type, target_id);
+CREATE INDEX audit_events_correlation_idx ON audit_events (correlation_id);

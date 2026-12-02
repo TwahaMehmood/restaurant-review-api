@@ -28,6 +28,8 @@ public interface RecentlyViewedRestaurantRepository
             @Param("reviewerId") UUID reviewerId,
             @Param("restaurantId") UUID restaurantId);
 
+    boolean existsByReviewer_IdAndRestaurant_Id(UUID reviewerId, UUID restaurantId);
+
     @EntityGraph(attributePaths = "restaurant")
     List<RecentlyViewedRestaurant> findTop10ByReviewer_IdOrderByViewedAtDescIdDesc(UUID reviewerId);
 }
