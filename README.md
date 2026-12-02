@@ -65,4 +65,13 @@ public and can be disabled by setting `SWAGGER_ENABLED=false`.
 `0`) and `size` (default `20`, maximum `100`). Use `title` for a case-insensitive
 partial title match. To search by distance, pass `latitude`, `longitude`, and
 `radiusMiles` together; coordinates must be valid and the radius must be greater than
-zero and no more than 1000 miles. Title and radius filters can be combined.
+zero and no more than 1000 miles. Title and radius filters can be combined. Each result
+includes an average rating calculated from its reviews and a review count; unrated
+restaurants have `averageRating: null` and `reviewCount: 0`.
+
+## Reviews
+
+`GET /api/v1/reviews` is public and paginated; optionally filter by `restaurantId`.
+`POST /api/v1/reviews` requires a reviewer JWT and accepts a restaurant ID, nonblank
+review text (up to 5000 characters), and a rating from 1 to 5. A reviewer may create
+one review per restaurant.

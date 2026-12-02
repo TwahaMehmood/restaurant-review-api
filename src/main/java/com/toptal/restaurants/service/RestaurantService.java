@@ -3,11 +3,15 @@ package com.toptal.restaurants.service;
 import com.toptal.restaurants.api.PageResponse;
 import com.toptal.restaurants.api.restaurant.RestaurantResponse;
 import com.toptal.restaurants.domain.Restaurant;
+import com.toptal.restaurants.repository.RestaurantRatingProjection;
 import com.toptal.restaurants.repository.RestaurantRepository;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +20,6 @@ public class RestaurantService {
 
     private static final double METERS_PER_MILE = 1609.344;
     private static final double MAX_RADIUS_MILES = 1000;
-    private static final int MAX_PAGE_SIZE = 100;
 
     private final RestaurantRepository restaurantRepository;
 
@@ -32,7 +35,6 @@ public class RestaurantService {
             Double radiusMiles,
             int page,
             int size) {
-        validatePagination(page, size);
         String normalizedTitle = title == null || title.isBlank() ? null : title.trim();
         boolean hasLocationFilter = latitude != null || longitude != null || radiusMiles != null;
 
@@ -44,26 +46,33 @@ public class RestaurantService {
                     latitude,
                     longitude,
                     radiusMiles * METERS_PER_MILE,
-                    PageRequest.of(page, size));
+                    Pagination.unsorted(page, size));
         } else {
-            Pageable pageable = PageRequest.of(
-                    page,
-                    size,
-                    Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id")));
+            Pageable pageable = Pagination.pageable(page, size);
             restaurants = normalizedTitle == null
                     ? restaurantRepository.findAll(pageable)
                     : restaurantRepository.findByTitleContainingIgnoreCase(normalizedTitle, pageable);
         }
-        return PageResponse.from(restaurants.map(RestaurantResponse::from));
+        Map<UUID, RestaurantRatingProjection> ratings = ratingsFor(restaurants.getContent());
+        return PageResponse.from(restaurants.map(restaurant -> {
+            RestaurantRatingProjection rating = ratings.get(restaurant.getId());
+            return RestaurantResponse.from(
+                    restaurant,
+                    rating == null ? null : rating.getAverageRating(),
+                    rating == null ? 0L : rating.getReviewCount());
+        }));
     }
 
-    private void validatePagination(int page, int size) {
-        if (page < 0) {
-            throw new InvalidRequestException("Page must be zero or greater.");
+    private Map<UUID, RestaurantRatingProjection> ratingsFor(List<Restaurant> restaurants) {
+        if (restaurants.isEmpty()) {
+            return Map.of();
         }
-        if (size < 1 || size > MAX_PAGE_SIZE) {
-            throw new InvalidRequestException("Page size must be between 1 and " + MAX_PAGE_SIZE + ".");
-        }
+        return restaurantRepository.findRatingsForRestaurants(
+                        restaurants.stream().map(Restaurant::getId).toList())
+                .stream()
+                .collect(Collectors.toMap(
+                        RestaurantRatingProjection::getRestaurantId,
+                        Function.identity()));
     }
 
     private void validateLocationFilter(Double latitude, Double longitude, Double radiusMiles) {

@@ -13,9 +13,11 @@ public record RestaurantResponse(
         String description,
         String address,
         Instant createdAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        Double averageRating,
+        long reviewCount) {
 
-    public static RestaurantResponse from(Restaurant restaurant) {
+    public static RestaurantResponse from(Restaurant restaurant, Double averageRating, long reviewCount) {
         return new RestaurantResponse(
                 restaurant.getId(),
                 restaurant.getTitle(),
@@ -25,6 +27,8 @@ public record RestaurantResponse(
                 restaurant.getDescription(),
                 restaurant.getAddress(),
                 restaurant.getCreatedAt(),
-                restaurant.getUpdatedAt());
+                restaurant.getUpdatedAt(),
+                averageRating,
+                reviewCount);
     }
 }

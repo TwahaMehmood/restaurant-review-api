@@ -142,7 +142,7 @@ class AuthIntegrationTests extends IntegrationTestBase {
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/v1/reviews")
                         .header("Authorization", "Bearer " + reviewerToken))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isBadRequest());
     }
 
     @Test

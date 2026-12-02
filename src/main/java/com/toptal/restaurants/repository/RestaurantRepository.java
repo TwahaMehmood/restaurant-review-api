@@ -1,6 +1,8 @@
 package com.toptal.restaurants.repository;
 
 import com.toptal.restaurants.domain.Restaurant;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +13,17 @@ import org.springframework.data.repository.query.Param;
 public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
 
     Page<Restaurant> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+
+    @Query("""
+            SELECT review.restaurant.id AS restaurantId,
+                   AVG(review.rating) AS averageRating,
+                   COUNT(review.id) AS reviewCount
+            FROM RestaurantReview review
+            WHERE review.restaurant.id IN :restaurantIds
+            GROUP BY review.restaurant.id
+            """)
+    List<RestaurantRatingProjection> findRatingsForRestaurants(
+            @Param("restaurantIds") Collection<UUID> restaurantIds);
 
     @Query(
             value = """
