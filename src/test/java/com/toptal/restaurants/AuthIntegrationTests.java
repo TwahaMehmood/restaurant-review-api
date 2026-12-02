@@ -29,6 +29,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -119,6 +120,7 @@ class AuthIntegrationTests extends IntegrationTestBase {
     }
 
     @Test
+    @Transactional
     void enforcesOwnerAndReviewerAccessRules() throws Exception {
         String ownerEmail = register("OWNER");
         String reviewerEmail = register("REVIEWER");
@@ -134,8 +136,18 @@ class AuthIntegrationTests extends IntegrationTestBase {
                         .header("Authorization", "Bearer " + reviewerToken))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/v1/restaurants")
-                        .header("Authorization", "Bearer " + ownerToken))
-                .andExpect(status().isMethodNotAllowed());
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Authorization Test Restaurant",
+                                  "previewImageUrl": "https://example.com/image.jpg",
+                                  "description": "Authorization test.",
+                                  "latitude": 52.52,
+                                  "longitude": 13.405
+                                }
+                                """))
+                .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/v1/reviews")
                         .header("Authorization", "Bearer " + ownerToken))

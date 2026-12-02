@@ -68,6 +68,21 @@ public class Restaurant {
         this.address = address;
     }
 
+    public void updateDetails(
+            String title,
+            String previewImageUrl,
+            double latitude,
+            double longitude,
+            String description,
+            String address) {
+        this.title = title;
+        this.previewImageUrl = previewImageUrl;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.description = description;
+        this.address = address;
+    }
+
     @PrePersist
     void setCreatedAndUpdatedAt() {
         Instant now = Instant.now();

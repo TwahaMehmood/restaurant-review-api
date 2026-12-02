@@ -3,6 +3,7 @@ package com.toptal.restaurants.repository;
 import com.toptal.restaurants.domain.Restaurant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,6 +14,8 @@ import org.springframework.data.repository.query.Param;
 public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
 
     Page<Restaurant> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+
+    Optional<Restaurant> findByIdAndOwner_Id(UUID id, UUID ownerId);
 
     @Query("""
             SELECT review.restaurant.id AS restaurantId,

@@ -75,3 +75,22 @@ restaurants have `averageRating: null` and `reviewCount: 0`.
 `POST /api/v1/reviews` requires a reviewer JWT and accepts a restaurant ID, nonblank
 review text (up to 5000 characters), and a rating from 1 to 5. A reviewer may create
 one review per restaurant.
+
+## Owner restaurant management
+
+Owners can create restaurants with `POST /api/v1/restaurants`, replace their own
+restaurant with `PUT /api/v1/restaurants/{id}`, and delete it with
+`DELETE /api/v1/restaurants/{id}`. These requests require an owner JWT. Attempts to
+change another owner's restaurant return `404`.
+
+Create and update requests require a title, preview image URL, description, and a
+location. Supply both `latitude` and `longitude`, or supply an `address` instead; the
+API geocodes addresses using Nominatim. Supplying coordinates and an address together
+is rejected. Invalid coordinates return `400`; addresses with no match return `422`,
+and geocoding-provider failures return `502`.
+
+The geocoding endpoint and User-Agent are configurable with `GEOCODING_BASE_URL` and
+`GEOCODING_USER_AGENT`; configure an identifiable User-Agent with contact information
+for deployment. The default Nominatim client uses request timeouts and spaces requests
+by at least one second per application process. For production traffic, use a geocoding
+service or self-hosted instance with capacity and usage terms appropriate to your deployment.

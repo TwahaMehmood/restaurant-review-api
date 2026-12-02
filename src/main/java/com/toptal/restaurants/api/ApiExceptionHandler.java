@@ -3,7 +3,9 @@ package com.toptal.restaurants.api;
 import com.toptal.restaurants.api.auth.DuplicateAccountException;
 import com.toptal.restaurants.api.auth.InvalidCredentialsException;
 import com.toptal.restaurants.api.auth.InvalidRegistrationException;
+import com.toptal.restaurants.service.AddressNotFoundException;
 import com.toptal.restaurants.service.DuplicateReviewException;
+import com.toptal.restaurants.service.GeocodingException;
 import com.toptal.restaurants.service.InvalidRequestException;
 import com.toptal.restaurants.service.ResourceNotFoundException;
 import java.util.stream.Collectors;
@@ -40,6 +42,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     ProblemDetail handleResourceNotFound(ResourceNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(AddressNotFoundException.class)
+    ProblemDetail handleAddressNotFound(AddressNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, exception.getMessage());
+    }
+
+    @ExceptionHandler(GeocodingException.class)
+    ProblemDetail handleGeocodingFailure(GeocodingException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, exception.getMessage());
     }
 
     @ExceptionHandler(AccessDeniedException.class)
