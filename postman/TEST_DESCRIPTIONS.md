@@ -12,7 +12,7 @@ Roles: **Owner** = manages restaurants. **Reviewer** = writes reviews and has a 
 | Health check | Service reports UP, and every response carries a correlation ID. |
 | OpenAPI document is public | The OpenAPI doc is served without auth and lists the main paths. |
 | Unknown route is denied | A path that isn't mapped is never served (401/403). |
-| Unsupported HTTP method | A disallowed method is rejected (401/403/405 depending on security routing). |
+| Unsupported HTTP method returns 405 | A POST to the GET-only OpenAPI endpoint returns 405. |
 
 ## 01 - Auth: sign up
 ### Happy path
@@ -21,7 +21,7 @@ Roles: **Owner** = manages restaurants. **Reviewer** = writes reviews and has a 
 | Sign up owner / second owner | Owner accounts are created (201). |
 | Sign up reviewer / second reviewer | Reviewer accounts are created (201). |
 | Email is stored lower-cased | The returned email is normalized to lower case. |
-| Padded email | Accepted email is trimmed and lower-cased; invalid input never causes a 500. |
+| Padded email is trimmed and lowercased | Registration accepts surrounding spaces and returns the normalized email. |
 | Password at minimum length (4) | A 4-character password is accepted. |
 | Password at maximum length (72) | A 72-character password is accepted. |
 

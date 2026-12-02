@@ -259,6 +259,12 @@ class RestaurantManagementIntegrationTests extends IntegrationTestBase {
     }
 
     @Test
+    void unsupportedPostOnOpenApiDocumentReturnsMethodNotAllowed() throws Exception {
+        mockMvc.perform(post("/v3/api-docs"))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
     void acceptsOnlyAbsoluteHttpsPreviewImageUrls() throws Exception {
         String ownerToken = registerAndLogin(UserRole.OWNER);
 

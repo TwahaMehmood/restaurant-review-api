@@ -23,7 +23,8 @@ public record CreateReviewRequest(
         return reviewText == null
                 || reviewText.isBlank()
                 || reviewText.codePoints()
-                                .filter(codePoint -> !Character.isWhitespace(codePoint))
+                                .filter(codePoint ->
+                                        !Character.isWhitespace(codePoint) && !Character.isSpaceChar(codePoint))
                                 .count()
                         >= MIN_NON_WHITESPACE_REVIEW_CHARACTERS;
     }

@@ -117,15 +117,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('405 Method Not Allowed', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 405]));"
+                  "pm.test('Unsupported POST to OpenAPI document returns 405', () => pm.response.to.have.status(405));"
                 ]
               }
             }
           ],
           "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/restaurants"
-          }
+            "method": "POST",
+            "url": "{{baseUrl}}/v3/api-docs"
+          },
+          "response": []
         }
       ]
     },
@@ -360,7 +361,7 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test('201 or 400 cleanly handled without 500', () => { pm.expect(pm.response.code).to.be.oneOf([201, 400]); if (pm.response.code === 201) pm.expect(pm.response.json().email).to.eql('padded-' + pm.environment.get('runId') + '@example.com'); });"
+                      "pm.test('Padded email is accepted and normalized', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().email).to.eql('padded-' + pm.environment.get('runId') + '@example.com'); });"
                     ]
                   }
                 }

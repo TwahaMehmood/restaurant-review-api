@@ -57,8 +57,8 @@ class AuthIntegrationTests extends IntegrationTestBase {
 
     @Test
     void registersAccountWithNormalizedEmailAndHashedPassword() throws Exception {
-        String email = "Test-" + UUID.randomUUID() + "@Example.COM";
-        String normalizedEmail = email.toLowerCase(Locale.ROOT);
+        String email = "  Test-" + UUID.randomUUID() + "@Example.COM  ";
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         String body = """
                 {
                   "email": "%s",
@@ -171,7 +171,7 @@ class AuthIntegrationTests extends IntegrationTestBase {
 
         MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(loginBody(email, PASSWORD)))
+                        .content(loginBody("  " + email.toUpperCase(Locale.ROOT) + "  ", PASSWORD)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tokenType", is("Bearer")))
                 .andExpect(jsonPath("$.expiresIn", is(3600)))

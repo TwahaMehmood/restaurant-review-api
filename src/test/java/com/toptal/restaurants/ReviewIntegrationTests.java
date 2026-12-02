@@ -103,7 +103,7 @@ class ReviewIntegrationTests extends IntegrationTestBase {
         UUID decimalRatingRestaurantId = createRestaurant("Fractional Rating");
         String reviewerToken = registerAndLogin(UserRole.REVIEWER);
 
-        for (String shortText : new String[] {"A", "OK", "  Good  "}) {
+        for (String shortText : new String[] {"A", "OK", "  Good  ", "\u00A0".repeat(10)}) {
             mockMvc.perform(post("/api/v1/reviews")
                             .header("Authorization", "Bearer " + reviewerToken)
                             .contentType(MediaType.APPLICATION_JSON)
