@@ -144,6 +144,10 @@ class RestaurantListingIntegrationTests extends IntegrationTestBase {
     @Test
     @Transactional
     void rejectsIncompleteOrOutOfRangePaginationAndRadiusParameters() throws Exception {
+        mockMvc.perform(get("/api/v1/restaurants").param("page", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("page must be a valid int"));
+
         mockMvc.perform(get("/api/v1/restaurants").param("page", "-1"))
                 .andExpect(status().isBadRequest());
 
