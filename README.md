@@ -84,16 +84,24 @@ review-text whitespace is trimmed. A reviewer may create one review per restaura
 ## Owner restaurant management
 
 Owners can create restaurants with `POST /api/v1/restaurants`, replace their own
-restaurant with `PUT /api/v1/restaurants/{id}`, and delete it with
-`DELETE /api/v1/restaurants/{id}`. These requests require an owner JWT. Attempts to
-change another owner's restaurant return `404`.
+restaurant with `PUT /api/v1/restaurants/{id}`, partially update it with
+`PATCH /api/v1/restaurants/{id}`, and delete it with `DELETE /api/v1/restaurants/{id}`.
+These requests require an owner JWT. Attempts to change another owner's restaurant
+return `404`.
 
-Create and update requests require a title, preview image URL, description, and a
-location. The preview image URL must be absolute and use HTTPS. Supply both `latitude`
-and `longitude`, or supply an `address` instead; the API geocodes addresses using
-Nominatim. Supplying coordinates and an address together is rejected. Invalid
+Create and full-replacement requests require a title, preview image URL, description,
+and a location. The preview image URL must be absolute and use HTTPS. Supply both
+`latitude` and `longitude`, or supply an `address` instead; the API geocodes addresses
+using Nominatim. Supplying coordinates and an address together is rejected. Invalid
 coordinates return `400`; addresses with no match return `422`, and geocoding-provider
 failures return `502`.
+
+PATCH requests may include only the fields to change; omitted or null fields are left
+unchanged. Supplied title, description, and preview image URL values must be valid.
+Location is unchanged unless a location field is supplied. Update it with a nonblank
+`address` or both coordinates; the address is geocoded, and the coordinate pair is
+validated. An empty or whitespace-only `address` clears the stored address while
+keeping the existing coordinates. An empty PATCH request is rejected.
 
 The geocoding endpoint and User-Agent are configurable with `GEOCODING_BASE_URL` and
 `GEOCODING_USER_AGENT`; configure an identifiable User-Agent with contact information

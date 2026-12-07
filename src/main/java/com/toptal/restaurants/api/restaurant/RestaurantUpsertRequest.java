@@ -20,6 +20,10 @@ public record RestaurantUpsertRequest(
         if (previewImageUrl == null || previewImageUrl.isBlank()) {
             return true;
         }
+        return isSecurePreviewImageUrl(previewImageUrl);
+    }
+
+    static boolean isSecurePreviewImageUrl(String previewImageUrl) {
         try {
             URI uri = URI.create(previewImageUrl.trim());
             return uri.isAbsolute()

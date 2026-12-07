@@ -218,13 +218,18 @@ Creates the fixtures used by later folders. Each request checks that the restaur
 | Blank address with coordinates is ignored | Coordinates are used when the address is blank. |
 
 ### Update and delete lifecycle
+`PUT` replaces the full restaurant; `PATCH` changes only supplied fields. For PATCH,
+omitted or null fields remain unchanged, an empty address clears the address, and a
+location update requires an address or both coordinates.
+
 | Request | What it checks |
 |---|---|
 | Create a temp restaurant | A temp restaurant is created. |
 | Reviewer records a view of the temp restaurant | The view is recorded. |
 | Owner updates own restaurant / Update is persisted | The update is applied and a later GET reflects it. |
+| Owner patches only the title | The title changes while omitted fields remain unchanged. |
 | Update with invalid body / with coordinates and address / Update with malformed id / Update unknown restaurant | Return 400, 400, 400 and 404. |
-| Update without description | Returns 400. |
+| PUT update without description | Returns 400. |
 | Another owner cannot update / delete | A foreign restaurant is hidden (404). |
 | Restaurant untouched by the other owner | The title is still the original owner's. |
 | Owner deletes own restaurant | Returns 204. |
