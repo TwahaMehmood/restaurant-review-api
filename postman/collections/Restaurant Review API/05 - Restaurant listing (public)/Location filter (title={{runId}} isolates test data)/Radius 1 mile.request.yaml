@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}&latitude=52.52&longitude=13.405&radiusMiles=1"
+method: GET
+queryParams:
+  title: "{{runId}}"
+  latitude: "52.52"
+  longitude: "13.405"
+  radiusMiles: "1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Alpha and Delta are within 1 mile", function () {
+          pm.response.to.have.status(200);
+          var titles = pm.response.json().content.map(function (r) { return r.title; });
+          pm.expect(titles).to.have.lengthOf(2);
+          pm.expect(titles.some(function (t) { return t.indexOf("Alpha") !== -1; }), "Alpha" + " expected").to.be.true;
+          pm.expect(titles.some(function (t) { return t.indexOf("Delta") !== -1; }), "Delta" + " expected").to.be.true;
+          pm.expect(titles.some(function (t) { return t.indexOf("Beta") !== -1; }), "Beta" + " not expected").to.be.false;
+      });
+    language: text/javascript
+order: 2000

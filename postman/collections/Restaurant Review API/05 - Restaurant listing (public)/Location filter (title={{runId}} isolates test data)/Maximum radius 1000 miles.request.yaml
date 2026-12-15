@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}&latitude=52.52&longitude=13.405&radiusMiles=1000"
+method: GET
+queryParams:
+  title: "{{runId}}"
+  latitude: "52.52"
+  longitude: "13.405"
+  radiusMiles: "1000"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Everything is within 1000 miles", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().totalElements).to.eql(5);
+      });
+    language: text/javascript
+order: 6000

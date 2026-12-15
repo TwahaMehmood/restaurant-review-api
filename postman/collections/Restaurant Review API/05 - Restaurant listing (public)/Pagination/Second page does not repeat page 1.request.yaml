@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}&size=2&page=1"
+method: GET
+queryParams:
+  title: "{{runId}}"
+  size: "2"
+  page: "1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("No overlap between pages", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.content).to.have.lengthOf(2);
+          var seen = JSON.parse(pm.environment.get('page0Ids'));
+          b.content.forEach(function (r) { pm.expect(seen).to.not.include(r.id); });
+      });
+    language: text/javascript
+order: 2000

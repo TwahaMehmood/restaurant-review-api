@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "owner-{{runId}}@example.com",
+      "password": "{{testPassword}}",
+      "role": "OWNER"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Sign up owner - account created", function () {
+          pm.response.to.have.status(201);
+          var a = pm.response.json();
+          pm.expect(a.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.expect(a.email).to.eql('owner-' + pm.environment.get('runId') + '@example.com');
+          pm.expect(a.role).to.eql('OWNER');
+          pm.expect(a).to.have.property('createdAt');
+          pm.expect(a).to.not.have.property('password');
+          pm.expect(a).to.not.have.property('passwordHash');
+          pm.environment.set('ownerEmail', a.email);
+          pm.environment.set('ownerId', a.id);
+      });
+    language: text/javascript
+order: 1000

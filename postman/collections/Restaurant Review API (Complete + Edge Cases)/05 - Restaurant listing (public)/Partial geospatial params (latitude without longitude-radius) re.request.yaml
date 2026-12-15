@@ -1,0 +1,11 @@
+$kind: http-request
+name: Partial geospatial params (latitude without longitude/radius) return 400
+url: "{{baseUrl}}/api/v1/restaurants?latitude=52.52"
+method: GET
+queryParams:
+  latitude: "52.52"
+scripts:
+  - type: afterResponse
+    code: pm.test('400 Bad Request', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 5000

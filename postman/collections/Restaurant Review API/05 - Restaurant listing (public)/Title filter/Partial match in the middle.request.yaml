@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title=lpha%20Bist"
+method: GET
+queryParams:
+  title: lpha%20Bist
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Substring matches", function () {
+          pm.response.to.have.status(200);
+          var titles = pm.response.json().content.map(function (r) { return r.title; });
+          pm.expect(titles.some(function (t) { return t.indexOf("Alpha Bistro") !== -1; }), "Alpha Bistro" + " expected").to.be.true;
+      });
+    language: text/javascript
+order: 3000

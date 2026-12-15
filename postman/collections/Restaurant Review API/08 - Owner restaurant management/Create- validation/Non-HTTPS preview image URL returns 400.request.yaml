@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: text
+  content: '{"title":"XSS {{runId}}","previewImageUrl":"javascript:alert(1)","description":"desc","latitude":52.52,"longitude":13.405}'
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code >= 200 && pm.response.code < 300) { const restaurant = pm.response.json(); if (restaurant.id) { const ids = JSON.parse(pm.environment.get('cleanupIds') || '[]'); ids.push({ id: restaurant.id, who: 'owner' }); pm.environment.set('cleanupIds', JSON.stringify(ids)); } } pm.test('400 on javascript: URI', () => pm.response.to.have.status(400));"
+    language: text/javascript
+order: 16000

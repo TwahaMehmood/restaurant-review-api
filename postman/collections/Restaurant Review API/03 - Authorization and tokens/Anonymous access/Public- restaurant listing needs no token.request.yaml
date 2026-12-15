@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Public: restaurant listing needs no token"
+url: "{{baseUrl}}/api/v1/restaurants?size=1"
+method: GET
+queryParams:
+  size: "1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Listing is public", function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 7000

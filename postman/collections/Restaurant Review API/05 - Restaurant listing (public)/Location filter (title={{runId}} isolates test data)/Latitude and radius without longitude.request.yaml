@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?latitude=52.52&radiusMiles=5"
+method: GET
+queryParams:
+  latitude: "52.52"
+  radiusMiles: "5"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Latitude and radius without longitude returns 400", function () {
+          pm.response.to.have.status(400);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+      });
+    language: text/javascript
+order: 14000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "restaurantId": "{{restaurantEpsilonId}}",
+      "reviewText": "Great food and friendly staff.",
+      "rating": 5
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Anonymous gets 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 15000

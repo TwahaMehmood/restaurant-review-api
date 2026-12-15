@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Delta 50%_Deal Café {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 52.52,
+      "longitude": 13.405
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      function track(id, who) {
+          var l = JSON.parse(pm.environment.get('cleanupIds') || '[]');
+          l.push({ id: id, who: who });
+          pm.environment.set('cleanupIds', JSON.stringify(l));
+      }
+      pm.test("Create Delta 50%_Deal Caf? (Berlin centre, owner) - created", function () {
+          pm.response.to.have.status(201);
+          var r = pm.response.json();
+          pm.expect(r.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.expect(r).to.include.keys(['title', 'previewImageUrl', 'latitude', 'longitude', 'description', 'createdAt', 'updatedAt', 'averageRating', 'reviewCount']);
+          pm.expect(r.latitude).to.eql(52.52);
+          pm.expect(r.longitude).to.eql(13.405);
+          pm.expect(r.averageRating).to.eql(null);
+          pm.expect(r.reviewCount).to.eql(0);
+          pm.environment.set('restaurantDeltaId', r.id);
+          track(r.id, 'owner');
+      });
+    language: text/javascript
+order: 4000

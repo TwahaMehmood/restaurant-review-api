@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/00000000-0000-0000-0000-000000000000/views"
+method: POST
+headers:
+  Authorization: Bearer {{reviewerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Unknown restaurant returns 404", function () {
+          pm.response.to.have.status(404);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+      });
+    language: text/javascript
+order: 9000

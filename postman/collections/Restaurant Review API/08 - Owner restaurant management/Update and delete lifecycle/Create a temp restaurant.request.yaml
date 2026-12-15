@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Lifecycle {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 52.52,
+      "longitude": 13.405
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      function track(id, who) {
+          var l = JSON.parse(pm.environment.get('cleanupIds') || '[]');
+          l.push({ id: id, who: who });
+          pm.environment.set('cleanupIds', JSON.stringify(l));
+      }
+      pm.test("Temp restaurant created", function () {
+          pm.response.to.have.status(201);
+          pm.environment.set('tempId', pm.response.json().id);
+          pm.environment.set('tempCreatedAt', pm.response.json().createdAt);
+          track(pm.response.json().id, 'owner');
+      });
+    language: text/javascript
+order: 1000

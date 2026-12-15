@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{tempId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Title is still the owner's", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().title).to.not.include('Hijacked');
+      });
+    language: text/javascript
+order: 12000

@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Nowhere {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "address": "zzzqqq nonexistent street 99999xyz, Nowhereland"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 502) {
+          pm.test.skip('Geocoder unreachable (502): needs internet from the API container');
+      } else {
+          pm.test("Unknown address is a client error (422), not a server error", function () {
+              pm.response.to.have.status(422);
+              var p = pm.response.json();
+              pm.expect(p).to.have.property('detail');
+              pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+          });
+      }
+    language: text/javascript
+order: 5000

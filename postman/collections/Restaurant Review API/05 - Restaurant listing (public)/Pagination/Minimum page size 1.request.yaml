@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?size=1"
+method: GET
+queryParams:
+  size: "1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("size=1 is allowed", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.content.length).to.be.at.most(1);
+      });
+    language: text/javascript
+order: 7000

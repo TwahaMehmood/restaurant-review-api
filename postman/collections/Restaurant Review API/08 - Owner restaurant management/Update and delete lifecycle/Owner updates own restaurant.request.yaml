@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{tempId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Lifecycle updated {{runId}}",
+      "previewImageUrl": "https://example.com/new.jpg",
+      "description": "Updated description",
+      "latitude": 53.5511,
+      "longitude": 9.9937
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Update is applied", function () {
+          pm.response.to.have.status(200);
+          var r = pm.response.json();
+          pm.expect(r.id).to.eql(pm.environment.get('tempId'));
+          pm.expect(r.title).to.eql('Lifecycle updated ' + pm.environment.get('runId'));
+          pm.expect(r.description).to.eql('Updated description');
+          pm.expect(r.latitude).to.eql(53.5511);
+          pm.expect(r.longitude).to.eql(9.9937);
+          pm.expect(new Date(r.createdAt).getTime()).to.eql(new Date(pm.environment.get('tempCreatedAt')).getTime());
+          pm.expect(new Date(r.updatedAt).getTime()).to.be.at.least(new Date(r.createdAt).getTime());
+      });
+    language: text/javascript
+order: 3000

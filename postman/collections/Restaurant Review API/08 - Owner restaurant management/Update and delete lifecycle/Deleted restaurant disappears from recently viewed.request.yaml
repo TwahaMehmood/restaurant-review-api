@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: Bearer {{reviewerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Temp restaurant no longer listed", function () {
+          pm.response.to.have.status(200);
+          var ids = pm.response.json().map(function (v) { return v.restaurant.id; });
+          pm.expect(ids).to.not.include(pm.environment.get('tempId'));
+      });
+    language: text/javascript
+order: 16000

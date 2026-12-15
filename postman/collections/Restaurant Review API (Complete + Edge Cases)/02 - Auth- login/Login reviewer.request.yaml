@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"email":"{{reviewerEmail}}","password":"{{testPassword}}"}'
+scripts:
+  - type: afterResponse
+    code: pm.test('200 Reviewer token', () => { pm.response.to.have.status(200); pm.environment.set('reviewerToken', pm.response.json().accessToken); });
+    language: text/javascript
+order: 3000

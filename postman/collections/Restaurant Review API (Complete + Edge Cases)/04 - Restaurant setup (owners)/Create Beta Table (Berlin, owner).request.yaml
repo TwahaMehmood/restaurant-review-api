@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: text
+  content: '{"title":"Beta Table {{runId}}","previewImageUrl":"https://example.com/img/b.jpg","description":"Test","latitude":52.4989,"longitude":13.403}'
+scripts:
+  - type: afterResponse
+    code: "pm.test('201 Created', () => { pm.response.to.have.status(201); const r = pm.response.json(); pm.environment.set('restaurantBetaId', r.id); const l = JSON.parse(pm.environment.get('cleanupIds') || '[]'); l.push({ id: r.id, who: 'owner' }); pm.environment.set('cleanupIds', JSON.stringify(l)); });"
+    language: text/javascript
+order: 2000

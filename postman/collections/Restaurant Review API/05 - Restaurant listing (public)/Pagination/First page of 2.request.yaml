@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}&size=2"
+method: GET
+queryParams:
+  title: "{{runId}}"
+  size: "2"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Page 0 has 2 of 5 restaurants", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.content).to.have.lengthOf(2);
+          pm.expect(b.totalElements).to.eql(5);
+          pm.expect(b.totalPages).to.eql(3);
+          pm.expect(b.page).to.eql(0);
+          pm.expect(b.size).to.eql(2);
+          pm.expect(b.first).to.be.true;
+          pm.expect(b.last).to.be.false;
+          pm.expect(b.content[0].title, 'newest first').to.include('Epsilon');
+          pm.environment.set('page0Ids', JSON.stringify(b.content.map(function (r) { return r.id; })));
+      });
+    language: text/javascript
+order: 1000

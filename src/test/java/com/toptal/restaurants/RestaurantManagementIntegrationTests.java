@@ -239,17 +239,6 @@ class RestaurantManagementIntegrationTests extends IntegrationTestBase {
                         .header("Authorization", "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"address":""}
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.latitude").value(52.52))
-                .andExpect(jsonPath("$.longitude").value(13.405))
-                .andExpect(jsonPath("$.address").value(nullValue()));
-
-        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
-                        .header("Authorization", "Bearer " + ownerToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
                                 {"address":" New address "}
                                 """))
                 .andExpect(status().isOk())

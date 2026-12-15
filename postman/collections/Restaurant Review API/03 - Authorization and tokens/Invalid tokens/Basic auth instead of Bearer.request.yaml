@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: "{{basic_auth_1des}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Basic scheme returns 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 3000

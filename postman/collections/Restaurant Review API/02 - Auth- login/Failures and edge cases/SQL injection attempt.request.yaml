@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "' OR 1=1 --@example.com",
+      "password": "' OR '1'='1' --"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Injection payload never authenticates", function () {
+          pm.expect(pm.response.code).to.be.oneOf([400, 401]);
+          pm.expect(pm.response.text()).to.not.include('accessToken');
+      });
+    language: text/javascript
+order: 9000

@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/v3/api-docs"
+method: POST
+scripts:
+  - type: afterResponse
+    code: pm.test('Unsupported POST to OpenAPI document returns 405', () => pm.response.to.have.status(405));
+    language: text/javascript
+order: 4000

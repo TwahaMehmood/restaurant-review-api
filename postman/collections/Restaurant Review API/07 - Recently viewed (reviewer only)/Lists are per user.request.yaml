@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: Bearer {{reviewer2Token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Second reviewer sees nothing yet", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json()).to.eql([]);
+      });
+    language: text/javascript
+order: 13000

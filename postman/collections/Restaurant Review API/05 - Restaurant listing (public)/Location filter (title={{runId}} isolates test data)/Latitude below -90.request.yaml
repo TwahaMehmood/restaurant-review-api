@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?latitude=-91&longitude=13.405&radiusMiles=5"
+method: GET
+queryParams:
+  latitude: "-91"
+  longitude: "13.405"
+  radiusMiles: "5"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Latitude below -90 returns 400", function () {
+          pm.response.to.have.status(400);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+      });
+    language: text/javascript
+order: 19000

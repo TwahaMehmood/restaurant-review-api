@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 90,
+      "longitude": -180
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      function track(id, who) {
+          var l = JSON.parse(pm.environment.get('cleanupIds') || '[]');
+          l.push({ id: id, who: who });
+          pm.environment.set('cleanupIds', JSON.stringify(l));
+      }
+      pm.test("Boundary values accepted", function () {
+          pm.response.to.have.status(201);
+          var r = pm.response.json();
+          pm.expect(r.title).to.have.lengthOf(200);
+          pm.expect(r.latitude).to.eql(90);
+          pm.expect(r.longitude).to.eql(-180);
+          track(r.id, 'owner');
+      });
+    language: text/javascript
+order: 1000

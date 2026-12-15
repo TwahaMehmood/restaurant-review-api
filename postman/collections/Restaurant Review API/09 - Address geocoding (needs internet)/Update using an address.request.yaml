@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{geoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Geo Brandenburg {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "address": "Brandenburger Tor, Berlin, Germany"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 502) {
+          pm.test.skip('Geocoder unreachable (502): needs internet from the API container');
+      } else {
+          if (!pm.environment.get('geoId')) { pm.test.skip('Create step was skipped'); } else {
+              pm.test("Update re-resolves coordinates", function () {
+                  pm.response.to.have.status(200);
+                  var r = pm.response.json();
+                  pm.expect(r.latitude).to.be.closeTo(52.516, 0.05);
+                  pm.expect(r.longitude).to.be.closeTo(13.378, 0.05);
+                  pm.expect(r.address).to.include('Brandenburger')
+              });
+          }
+      }
+    language: text/javascript
+order: 4000

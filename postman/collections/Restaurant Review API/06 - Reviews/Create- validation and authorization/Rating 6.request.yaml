@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "restaurantId": "{{restaurantEpsilonId}}",
+      "reviewText": "Great food and friendly staff.",
+      "rating": 6
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Rating 6 returns 400", function () {
+          pm.response.to.have.status(400);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+      });
+    language: text/javascript
+order: 3000

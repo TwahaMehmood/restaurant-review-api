@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}"
+method: GET
+queryParams:
+  title: "{{runId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("All five restaurants match", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().totalElements).to.eql(5);
+      });
+    language: text/javascript
+order: 5000

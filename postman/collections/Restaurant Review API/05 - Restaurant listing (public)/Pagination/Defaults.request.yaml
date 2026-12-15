@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Defaults are page 0 and size 20", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.page).to.eql(0);
+          pm.expect(b.size).to.eql(20);
+          pm.expect(b.content.length).to.be.at.most(20);
+      });
+    language: text/javascript
+order: 5000

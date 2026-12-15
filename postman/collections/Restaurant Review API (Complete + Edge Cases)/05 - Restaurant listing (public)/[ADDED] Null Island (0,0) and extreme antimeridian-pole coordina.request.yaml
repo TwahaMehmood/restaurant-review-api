@@ -1,0 +1,14 @@
+$kind: http-request
+name: "[ADDED] Null Island (0,0) and extreme antimeridian/pole coordinates in radius filter"
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}&latitude=0&longitude=0&radiusMiles=10"
+method: GET
+queryParams:
+  title: "{{runId}}"
+  latitude: "0"
+  longitude: "0"
+  radiusMiles: "10"
+scripts:
+  - type: afterResponse
+    code: pm.test('200 OK at (0,0) without falsy-zero bug', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().content).to.be.an('array'); });
+    language: text/javascript
+order: 2000

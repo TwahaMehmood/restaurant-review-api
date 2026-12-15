@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "nobody-{{$guid}}@example.com",
+      "password": "{{testPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Unknown email gives the same 401 message (no user enumeration)", function () {
+          pm.response.to.have.status(401);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+          pm.expect(pm.response.json().detail).to.eql('Email or password is incorrect.');
+      });
+    language: text/javascript
+order: 2000

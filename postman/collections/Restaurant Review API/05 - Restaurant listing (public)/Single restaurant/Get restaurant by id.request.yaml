@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{restaurantAlphaId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Returns Alpha with every documented field", function () {
+          pm.response.to.have.status(200);
+          var r = pm.response.json();
+          pm.expect(r.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.expect(r).to.include.keys(['title', 'previewImageUrl', 'latitude', 'longitude', 'description', 'createdAt', 'updatedAt', 'averageRating', 'reviewCount']);
+          pm.expect(r.id).to.eql(pm.environment.get('restaurantAlphaId'));
+          pm.expect(r.title).to.include('Alpha Bistro');
+      });
+    language: text/javascript
+order: 1000

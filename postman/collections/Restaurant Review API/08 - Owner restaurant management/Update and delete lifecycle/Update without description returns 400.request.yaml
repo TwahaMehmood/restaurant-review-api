@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{restaurantAlphaId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: text
+  content: '{"title":"Partial {{runId}}","previewImageUrl":"https://example.com/a.jpg","latitude":52.52,"longitude":13.405}'
+scripts:
+  - type: afterResponse
+    code: pm.test('400 on incomplete PUT payload', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 6000

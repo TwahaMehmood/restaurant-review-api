@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{owner2Token}}
+body:
+  type: text
+  content: '{"title":"Epsilon Cafe {{runId}}","previewImageUrl":"https://example.com/img/e.jpg","description":"Test","latitude":48.8566,"longitude":2.3522}'
+scripts:
+  - type: afterResponse
+    code: "pm.test('201 Created', () => { pm.response.to.have.status(201); const r = pm.response.json(); pm.environment.set('restaurantEpsilonId', r.id); const l = JSON.parse(pm.environment.get('cleanupIds') || '[]'); l.push({ id: r.id, who: 'owner2' }); pm.environment.set('cleanupIds', JSON.stringify(l)); });"
+    language: text/javascript
+order: 4000

@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?latitude=52.52&longitude=13.405&radiusMiles=NaN"
+method: GET
+queryParams:
+  latitude: "52.52"
+  longitude: "13.405"
+  radiusMiles: NaN
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("radiusMiles=NaN returns 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 23000

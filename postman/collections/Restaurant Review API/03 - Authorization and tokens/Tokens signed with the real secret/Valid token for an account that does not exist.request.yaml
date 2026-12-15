@@ -1,0 +1,48 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{forgedToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Ghost {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 52.52,
+      "longitude": 13.405
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      function b64u(s) { return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(s)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"); }
+      function sigB64u(data, secretB64) { return CryptoJS.enc.Base64.stringify(CryptoJS.HmacSHA256(data, CryptoJS.enc.Base64.parse(secretB64))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"); }
+      function jwt(claims, secretB64) {
+          var h = b64u(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+          var p = b64u(JSON.stringify(claims));
+          return h + "." + p + "." + sigB64u(h + "." + p, secretB64);
+      }
+      var NOW = Math.floor(Date.now() / 1000);
+      var WRONG_SECRET = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU2Nzg5MDEyMzQ1Njc4OQ==";
+      var secret = pm.environment.get('jwtSecretBase64');
+      if (secret) {
+          var iss = pm.environment.get('jwtIssuer') || 'restaurant-review-api';
+          pm.variables.set('forgedToken', jwt({ iss: iss, sub: "00000000-0000-0000-0000-000000000000", roles: ["OWNER"], iat: NOW, exp: NOW + 3600 }, secret));
+      } else { pm.variables.set("forgedToken", ""); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      if (!pm.variables.get('forgedToken')) {
+          pm.test.skip('Set jwtSecretBase64 (same as JWT_SECRET_BASE64) to run this test');
+      } else {
+          pm.test("Unknown account cannot create restaurants", function () {
+              pm.response.to.have.status(404);
+              var p = pm.response.json();
+              pm.expect(p).to.have.property('detail');
+              pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+          });
+      }
+    language: text/javascript
+order: 4000

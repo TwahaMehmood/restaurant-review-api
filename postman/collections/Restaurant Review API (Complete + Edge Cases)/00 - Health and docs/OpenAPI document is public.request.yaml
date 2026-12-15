@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/v3/api-docs"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('OpenAPI paths present', () => {
+          pm.response.to.have.status(200);
+          const paths = Object.keys(pm.response.json().paths);
+          ['/api/v1/auth/register', '/api/v1/auth/login', '/api/v1/restaurants', '/api/v1/reviews'].forEach(p => pm.expect(paths).to.include(p));
+      });
+    language: text/javascript
+order: 2000

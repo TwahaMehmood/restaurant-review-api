@@ -1,0 +1,24 @@
+$kind: http-request
+name: "Rating boundary: 1 star (Delta)"
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "restaurantId": "{{restaurantDeltaId}}",
+      "reviewText": "Great food and friendly staff.",
+      "rating": 1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Rating 1 accepted", function () {
+          pm.response.to.have.status(201);
+          pm.expect(pm.response.json().rating).to.eql(1);
+      });
+    language: text/javascript
+order: 5000

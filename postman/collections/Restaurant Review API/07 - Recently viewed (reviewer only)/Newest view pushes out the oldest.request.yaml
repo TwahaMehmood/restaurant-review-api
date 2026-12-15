@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: Bearer {{reviewer2Token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Alpha first, still 10 items, Limit 03 dropped", function () {
+          pm.response.to.have.status(200);
+          var list = pm.response.json();
+          pm.expect(list).to.be.an("array");
+          var titles = list.map(function (v) { return v.restaurant.title; });
+          pm.expect(list).to.have.lengthOf(10);
+          pm.expect(titles[0]).to.include('Alpha');
+          pm.expect(titles.join('|')).to.not.include('Limit 03');
+      });
+    language: text/javascript
+order: 16000

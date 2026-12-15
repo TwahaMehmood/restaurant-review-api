@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{forgedToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Escalation {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 52.52,
+      "longitude": 13.405
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      function b64u(s) { return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(s)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"); }
+      function sigB64u(data, secretB64) { return CryptoJS.enc.Base64.stringify(CryptoJS.HmacSHA256(data, CryptoJS.enc.Base64.parse(secretB64))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"); }
+      function jwt(claims, secretB64) {
+          var h = b64u(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+          var p = b64u(JSON.stringify(claims));
+          return h + "." + p + "." + sigB64u(h + "." + p, secretB64);
+      }
+      var NOW = Math.floor(Date.now() / 1000);
+      var WRONG_SECRET = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU2Nzg5MDEyMzQ1Njc4OQ==";
+      var parts = pm.environment.get("reviewerToken").split(".");
+      var payload = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(parts[1].replace(/-/g, "+").replace(/_/g, "/"))));
+      payload.roles = ["OWNER"];
+      pm.variables.set("forgedToken", parts[0] + "." + b64u(JSON.stringify(payload)) + "." + parts[2]);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Reviewer token edited to OWNER is rejected (signature mismatch)", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 6000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: "{{bearer_token_18wu}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Garbage token returns 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 1000

@@ -1,0 +1,15 @@
+$kind: http-request
+name: "Record view: Beta"
+url: "{{baseUrl}}/api/v1/restaurants/{{restaurantBetaId}}/views"
+method: POST
+headers:
+  Authorization: Bearer {{reviewerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Record view: Beta returns 204", function () {
+          pm.response.to.have.status(204);
+          pm.expect(pm.response.text()).to.eql('');
+      });
+    language: text/javascript
+order: 5000

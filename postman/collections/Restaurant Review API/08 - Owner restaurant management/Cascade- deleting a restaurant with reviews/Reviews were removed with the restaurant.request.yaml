@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews?restaurantId={{cascadeId}}"
+method: GET
+queryParams:
+  restaurantId: "{{cascadeId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("No reviews left", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().totalElements).to.eql(0);
+      });
+    language: text/javascript
+order: 4000
