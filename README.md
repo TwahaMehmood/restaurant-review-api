@@ -100,8 +100,7 @@ PATCH requests may include only the fields to change; omitted or null fields are
 unchanged. Supplied title, description, and preview image URL values must be valid.
 Location is unchanged unless a location field is supplied. Update it with a nonblank
 `address` or both coordinates; the address is geocoded, and the coordinate pair is
-validated. An empty or whitespace-only `address` clears the stored address while
-keeping the existing coordinates. An empty PATCH request is rejected.
+validated. An empty PATCH request is rejected.
 
 The geocoding endpoint and User-Agent are configurable with `GEOCODING_BASE_URL` and
 `GEOCODING_USER_AGENT`; configure an identifiable User-Agent with contact information
