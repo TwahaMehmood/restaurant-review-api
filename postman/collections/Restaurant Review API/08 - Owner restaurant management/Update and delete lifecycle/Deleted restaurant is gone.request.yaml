@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{tempId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("GET returns 404", function () {
+          pm.response.to.have.status(404);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+      });
+    language: text/javascript
+order: 14000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"email":"adm-{{runId}}@example.com","password":"{{testPassword}}","role":"ADMIN"}'
+scripts:
+  - type: afterResponse
+    code: pm.test('400 on invalid role', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 9000

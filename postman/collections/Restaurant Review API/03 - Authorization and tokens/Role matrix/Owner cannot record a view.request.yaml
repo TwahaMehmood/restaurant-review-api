@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/00000000-0000-0000-0000-000000000000/views"
+method: POST
+headers:
+  Authorization: Bearer {{ownerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Owner gets 403", function () {
+          pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 2000

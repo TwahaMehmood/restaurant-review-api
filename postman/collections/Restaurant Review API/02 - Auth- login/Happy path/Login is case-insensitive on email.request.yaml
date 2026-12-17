@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{upperOwnerEmail}}",
+      "password": "{{testPassword}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set('upperOwnerEmail', String(pm.environment.get('ownerEmail')).toUpperCase());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Upper-cased email still logs in", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json()).to.have.property('accessToken');
+      });
+    language: text/javascript
+order: 5000

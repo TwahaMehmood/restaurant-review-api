@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: Bearer {{reviewerToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test('Exactly 1 entry for Alpha', () => { pm.response.to.have.status(200); const list = pm.response.json(); pm.expect(list).to.have.lengthOf(1); pm.expect(list[0].restaurant.id).to.eql(pm.environment.get('restaurantAlphaId')); });
+    language: text/javascript
+order: 3000

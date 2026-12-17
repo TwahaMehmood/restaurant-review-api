@@ -98,6 +98,40 @@ class ReviewIntegrationTests extends IntegrationTestBase {
 
     @Test
     @Transactional
+    void requiresTenNonWhitespaceReviewCharactersAndWholeStarRatings() throws Exception {
+        UUID minimumTextRestaurantId = createRestaurant("Minimum Review Text");
+        UUID decimalRatingRestaurantId = createRestaurant("Fractional Rating");
+        String reviewerToken = registerAndLogin(UserRole.REVIEWER);
+
+        for (String shortText : new String[] {"A", "OK", "  Good  ", "\u00A0".repeat(10)}) {
+            mockMvc.perform(post("/api/v1/reviews")
+                            .header("Authorization", "Bearer " + reviewerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(reviewBody(minimumTextRestaurantId, shortText, 5)))
+                    .andExpect(status().isBadRequest());
+        }
+
+        mockMvc.perform(post("/api/v1/reviews")
+                        .header("Authorization", "Bearer " + reviewerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(reviewBody(minimumTextRestaurantId, "  1234567890  ", 5)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.reviewText", is("1234567890")));
+
+        for (String decimalRating : new String[] {"3.5", "3.0"}) {
+            String fractionalRatingBody = """
+                    {"restaurantId":"%s","reviewText":"Fractional ratings are rejected.","rating":%s}
+                    """.formatted(decimalRatingRestaurantId, decimalRating);
+            mockMvc.perform(post("/api/v1/reviews")
+                            .header("Authorization", "Bearer " + reviewerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(fractionalRatingBody))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    @Transactional
     void listsReviewsPubliclyWithPaginationAndReportsCalculatedRestaurantRatings() throws Exception {
         UUID ratedRestaurantId = createRestaurant("Rated Bistro");
         createRestaurant("Unrated Cafe");

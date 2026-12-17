@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: text
+  content: '{"title":"Geo {{runId}}","previewImageUrl":"https://example.com/a.jpg","description":"desc","address":"  Alexanderplatz, Berlin, Germany  "}'
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 502) { pm.test.skip('Geocoder unreachable'); } else { pm.test('201 Geocoded', () => { pm.response.to.have.status(201); const r = pm.response.json(); pm.expect(r.latitude).to.be.closeTo(52.52, 0.05); const l = JSON.parse(pm.environment.get('cleanupIds') || '[]'); l.push({ id: r.id, who: 'owner' }); pm.environment.set('cleanupIds', JSON.stringify(l)); }); }"
+    language: text/javascript
+order: 1000

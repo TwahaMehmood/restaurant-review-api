@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "restaurantId": "{{restaurantGammaId}}",
+      "reviewText": "   padded text   ",
+      "rating": 3
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Whitespace around text is trimmed", function () {
+          pm.response.to.have.status(201);
+          pm.expect(pm.response.json().reviewText).to.eql('padded text');
+      });
+    language: text/javascript
+order: 4000

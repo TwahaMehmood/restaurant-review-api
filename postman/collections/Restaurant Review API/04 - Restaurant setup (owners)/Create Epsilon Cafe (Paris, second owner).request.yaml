@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{owner2Token}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Epsilon Cafe {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 48.8566,
+      "longitude": 2.3522
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      function track(id, who) {
+          var l = JSON.parse(pm.environment.get('cleanupIds') || '[]');
+          l.push({ id: id, who: who });
+          pm.environment.set('cleanupIds', JSON.stringify(l));
+      }
+      pm.test("Create Epsilon Cafe (Paris, second owner) - created", function () {
+          pm.response.to.have.status(201);
+          var r = pm.response.json();
+          pm.expect(r.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.expect(r).to.include.keys(['title', 'previewImageUrl', 'latitude', 'longitude', 'description', 'createdAt', 'updatedAt', 'averageRating', 'reviewCount']);
+          pm.expect(r.latitude).to.eql(48.8566);
+          pm.expect(r.longitude).to.eql(2.3522);
+          pm.expect(r.averageRating).to.eql(null);
+          pm.expect(r.reviewCount).to.eql(0);
+          pm.environment.set('restaurantEpsilonId', r.id);
+          track(r.id, 'owner2');
+      });
+    language: text/javascript
+order: 5000

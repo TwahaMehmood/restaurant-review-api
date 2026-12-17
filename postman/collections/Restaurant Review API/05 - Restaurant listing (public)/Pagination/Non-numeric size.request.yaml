@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?size=abc"
+method: GET
+queryParams:
+  size: abc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("size=abc returns 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 13000

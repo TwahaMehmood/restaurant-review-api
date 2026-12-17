@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: text
+  content: '{"title":"Nowhere {{runId}}","previewImageUrl":"https://example.com/a.jpg","description":"desc","address":"zzzqqq nonexistent street 99999xyz"}'
+scripts:
+  - type: afterResponse
+    code: if (pm.response.code === 502) { pm.test.skip('Geocoder unreachable'); } else { pm.test('422 Unprocessable Entity', () => pm.response.to.have.status(422)); }
+    language: text/javascript
+order: 2000

@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{tempId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{ownerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Delete returns 204", function () {
+          pm.response.to.have.status(204);
+          pm.expect(pm.response.text()).to.eql('');
+      });
+    language: text/javascript
+order: 13000

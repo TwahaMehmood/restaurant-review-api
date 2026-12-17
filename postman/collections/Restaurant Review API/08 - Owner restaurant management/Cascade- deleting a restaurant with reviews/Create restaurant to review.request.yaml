@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Cascade {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 52.52,
+      "longitude": 13.405
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Created", function () {
+          pm.response.to.have.status(201);
+          pm.environment.set('cascadeId', pm.response.json().id);
+      });
+    language: text/javascript
+order: 1000

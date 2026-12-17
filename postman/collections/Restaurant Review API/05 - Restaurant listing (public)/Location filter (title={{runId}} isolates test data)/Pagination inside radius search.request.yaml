@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}&latitude=52.52&longitude=13.405&radiusMiles=300&size=2"
+method: GET
+queryParams:
+  title: "{{runId}}"
+  latitude: "52.52"
+  longitude: "13.405"
+  radiusMiles: "300"
+  size: "2"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Radius results paginate", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.content).to.have.lengthOf(2);
+          pm.expect(b.totalElements).to.eql(4);
+          pm.expect(b.totalPages).to.eql(2);
+      });
+    language: text/javascript
+order: 10000

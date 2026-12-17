@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}"
+method: GET
+queryParams:
+  title: "{{runId}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.environment.set('cleanupError', '');
+      var base = pm.environment.get('baseUrl');
+      var items = JSON.parse(pm.environment.get('cleanupIds') || '[]');
+      function del(id, tok) { return new Promise(function (res, rej) { pm.sendRequest({ url: base + "/api/v1/restaurants/" + id, method: "DELETE", header: { Authorization: "Bearer " + tok } }, function (e, r) { e ? rej(e) : res(r); }); }); }
+      (async function () {
+          try {
+              for (var i = 0; i < items.length; i++) {
+                  var tok = pm.environment.get(items[i].who + 'Token');
+                  var r = await del(items[i].id, tok);
+                  if (r.code !== 204 && r.code !== 404) { throw new Error(items[i].id + ' -> ' + r.code); }
+              }
+          } catch (e) {
+              pm.environment.set('cleanupError', String(e));
+          }
+      })();
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("All deletes succeeded", function () {
+          pm.expect(pm.environment.get('cleanupError')).to.eql('');
+      });
+      pm.test("No restaurants from this run remain", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().totalElements).to.eql(0);
+      });
+    language: text/javascript
+order: 1000

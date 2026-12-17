@@ -1,0 +1,15 @@
+$kind: http-request
+name: "Record view: Gamma"
+url: "{{baseUrl}}/api/v1/restaurants/{{restaurantGammaId}}/views"
+method: POST
+headers:
+  Authorization: Bearer {{reviewerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Record view: Gamma returns 204", function () {
+          pm.response.to.have.status(204);
+          pm.expect(pm.response.text()).to.eql('');
+      });
+    language: text/javascript
+order: 6000

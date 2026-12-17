@@ -1,0 +1,16 @@
+$kind: collection
+description: Rigorous end-to-end test suite covering all functional, security, validation, and boundary cases.
+variables:
+  - key: bearer_token_18wu
+    secret: true
+    disabled: false
+    source:
+      provider: postman
+      postman:
+        type: cloud
+        secretId: b5571f0c-1505-47fe-b5c0-82894b47751f
+        vaultId: 42fdb4fc-f27e-4f58-817b-7bed80a4e70c
+scripts:
+  - type: http:afterResponse
+    code: pm.test('Response time < 15s', () => pm.expect(pm.response.responseTime).to.be.below(15000));
+    language: text/javascript

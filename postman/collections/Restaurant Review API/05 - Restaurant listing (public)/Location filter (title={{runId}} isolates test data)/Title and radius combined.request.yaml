@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title=Bistro%20{{runId}}&latitude=52.52&longitude=13.405&radiusMiles=5"
+method: GET
+queryParams:
+  title: Bistro%20{{runId}}
+  latitude: "52.52"
+  longitude: "13.405"
+  radiusMiles: "5"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Both filters apply together", function () {
+          pm.response.to.have.status(200);
+          var titles = pm.response.json().content.map(function (r) { return r.title; });
+          pm.expect(titles).to.have.lengthOf(1);
+          pm.expect(titles.some(function (t) { return t.indexOf("Alpha") !== -1; }), "Alpha" + " expected").to.be.true;
+      });
+    language: text/javascript
+order: 8000

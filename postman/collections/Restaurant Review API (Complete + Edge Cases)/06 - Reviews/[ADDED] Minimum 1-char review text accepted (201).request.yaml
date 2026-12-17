@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: text
+  content: '{"restaurantId":"{{restaurantBetaId}}","reviewText":"A","rating":4}'
+scripts:
+  - type: afterResponse
+    code: pm.test('201 on 1-char review', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().reviewText).to.eql('A'); });
+    language: text/javascript
+order: 4000

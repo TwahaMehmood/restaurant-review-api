@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews?restaurantId={{restaurantAlphaId}}&size=1&page=1"
+method: GET
+queryParams:
+  restaurantId: "{{restaurantAlphaId}}"
+  size: "1"
+  page: "1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Page 1 of size 1 is the older review", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.content).to.have.lengthOf(1);
+          pm.expect(b.totalPages).to.eql(2);
+          pm.expect(b.last).to.be.true;
+          pm.expect(b.content[0].id).to.eql(pm.environment.get('reviewId'));
+      });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews?restaurantId=00000000-0000-0000-0000-000000000000"
+method: GET
+queryParams:
+  restaurantId: 00000000-0000-0000-0000-000000000000
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Unknown restaurant yields an empty page", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.content).to.have.lengthOf(0);
+      });
+    language: text/javascript
+order: 4000

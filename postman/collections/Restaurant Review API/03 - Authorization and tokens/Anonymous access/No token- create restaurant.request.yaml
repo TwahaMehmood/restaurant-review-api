@@ -1,0 +1,24 @@
+$kind: http-request
+name: "No token: create restaurant"
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Temp {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 52.52,
+      "longitude": 13.405
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Missing token returns 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 3000

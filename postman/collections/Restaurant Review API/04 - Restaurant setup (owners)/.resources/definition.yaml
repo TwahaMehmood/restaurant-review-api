@@ -1,0 +1,3 @@
+$kind: collection
+description: Creates five restaurants with a run-specific title suffix. Every listing test filters on {{runId}} so existing data does not interfere.
+order: 5000

@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Public: review listing needs no token"
+url: "{{baseUrl}}/api/v1/reviews?size=1"
+method: GET
+queryParams:
+  size: "1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Review listing is public", function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 8000

@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews?restaurantId=abc"
+method: GET
+queryParams:
+  restaurantId: abc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Malformed restaurantId filter returns 400", function () {
+          pm.response.to.have.status(400);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+      });
+    language: text/javascript
+order: 6000

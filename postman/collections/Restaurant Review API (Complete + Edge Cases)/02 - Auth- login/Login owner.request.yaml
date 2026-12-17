@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"email":"{{ownerEmail}}","password":"{{testPassword}}"}'
+scripts:
+  - type: afterResponse
+    code: pm.test('200 Owner token', () => { pm.response.to.have.status(200); const r = pm.response.json(); pm.environment.set('ownerToken', r.accessToken); });
+    language: text/javascript
+order: 1000

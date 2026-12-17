@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title=%25"
+method: GET
+queryParams:
+  title: "%25"
+scripts:
+  - type: afterResponse
+    code: pm.test('% matches only Delta', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().content.every(r => r.title.includes('%'))).to.be.true; });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,15 @@
+$kind: http-request
+name: "[ADDED] Reject invalid/XSS previewImageUrl (400)"
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: text
+  content: '{"title":"XSS {{runId}}","previewImageUrl":"javascript:alert(1)","description":"desc","latitude":52.52,"longitude":13.405}'
+scripts:
+  - type: afterResponse
+    code: "pm.test('400 on javascript: URI', () => pm.response.to.have.status(400));"
+    language: text/javascript
+order: 1000

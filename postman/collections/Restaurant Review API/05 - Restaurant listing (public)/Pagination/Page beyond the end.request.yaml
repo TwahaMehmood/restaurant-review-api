@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title={{runId}}&size=2&page=99"
+method: GET
+queryParams:
+  title: "{{runId}}"
+  size: "2"
+  page: "99"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Out-of-range page is empty, not an error", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.content).to.have.lengthOf(0);
+          pm.expect(b.totalElements).to.eql(5);
+      });
+    language: text/javascript
+order: 4000

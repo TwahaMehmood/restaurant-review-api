@@ -1,6 +1,7 @@
 package com.toptal.restaurants.service;
 
 import com.toptal.restaurants.api.PageResponse;
+import com.toptal.restaurants.api.restaurant.RestaurantPatchRequest;
 import com.toptal.restaurants.api.restaurant.RestaurantResponse;
 import com.toptal.restaurants.api.restaurant.RestaurantUpsertRequest;
 import com.toptal.restaurants.domain.AuditAction;
@@ -118,6 +119,45 @@ public class RestaurantService {
                 coordinates.longitude(),
                 request.description().trim(),
                 normalizeAddress(request.address()));
+        Restaurant savedRestaurant = restaurantRepository.saveAndFlush(restaurant);
+        auditService.record(owner.getId(), AuditAction.RESTAURANT_UPDATED, "RESTAURANT", savedRestaurant.getId());
+        return restaurantResponseMapper.map(List.of(savedRestaurant)).get(savedRestaurant.getId());
+    }
+
+    @Transactional
+    public RestaurantResponse patch(UUID id, RestaurantPatchRequest request, UUID ownerId) {
+        UserAccount owner = findOwner(ownerId);
+        Restaurant restaurant = restaurantRepository.findByIdAndOwner_Id(id, owner.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant was not found."));
+        if (!request.hasUpdates()) {
+            throw new InvalidRequestException("At least one field must be supplied.");
+        }
+
+        double latitude = restaurant.getLatitude();
+        double longitude = restaurant.getLongitude();
+        String address = restaurant.getAddress();
+        boolean hasCoordinates = request.latitude() != null || request.longitude() != null;
+        if (hasCoordinates || request.address() != null) {
+            if (request.address() != null && request.address().isBlank() && !hasCoordinates) {
+                address = null;
+            } else {
+                Coordinates coordinates =
+                        coordinateResolver.resolve(request.latitude(), request.longitude(), request.address());
+                latitude = coordinates.latitude();
+                longitude = coordinates.longitude();
+                address = normalizeAddress(request.address());
+            }
+        }
+
+        restaurant.updateDetails(
+                request.title() == null ? restaurant.getTitle() : request.title().trim(),
+                request.previewImageUrl() == null
+                        ? restaurant.getPreviewImageUrl()
+                        : request.previewImageUrl().trim(),
+                latitude,
+                longitude,
+                request.description() == null ? restaurant.getDescription() : request.description().trim(),
+                address);
         Restaurant savedRestaurant = restaurantRepository.saveAndFlush(restaurant);
         auditService.record(owner.getId(), AuditAction.RESTAURANT_UPDATED, "RESTAURANT", savedRestaurant.getId());
         return restaurantResponseMapper.map(List.of(savedRestaurant)).get(savedRestaurant.getId());

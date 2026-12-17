@@ -1,0 +1,68 @@
+name: Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:8080'
+  - key: jwtIssuer
+    value: restaurant-review-api
+  - key: jwtSecretBase64
+    value: A45d5ChAW/BRlRPmxuBekv0tSX8uyIkMVuptbwkhANo=
+  - key: testPassword
+    value: Passw0rd!Test123
+  - key: ownerEmail
+    value: owner@example.com
+  - key: owner2Email
+    value: owner2@example.com
+  - key: reviewerEmail
+    value: reviewer@example.com
+  - key: reviewer2Email
+    value: reviewer2@example.com
+  - key: minPwdEmail
+    value: minpwd@example.com
+  - key: maxPwdEmail
+    value: maxpwd@example.com
+  - key: runId
+    value: ''
+  - key: cleanupIds
+    value: ''
+  - key: limitSetupError
+    value: ''
+  - key: cleanupError
+    value: ''
+  - key: ownerId
+    value: ''
+  - key: owner2Id
+    value: ''
+  - key: reviewerId
+    value: ''
+  - key: reviewer2Id
+    value: ''
+  - key: ownerToken
+    value: ''
+  - key: owner2Token
+    value: ''
+  - key: reviewerToken
+    value: ''
+  - key: reviewer2Token
+    value: ''
+  - key: restaurantAlphaId
+    value: ''
+  - key: restaurantBetaId
+    value: ''
+  - key: restaurantGammaId
+    value: ''
+  - key: restaurantDeltaId
+    value: ''
+  - key: restaurantEpsilonId
+    value: ''
+  - key: page0Ids
+    value: ''
+  - key: reviewId
+    value: ''
+  - key: tempId
+    value: ''
+  - key: tempCreatedAt
+    value: ''
+  - key: cascadeId
+    value: ''
+  - key: geoId
+    value: ''

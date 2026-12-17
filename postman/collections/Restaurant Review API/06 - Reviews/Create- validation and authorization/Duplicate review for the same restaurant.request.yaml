@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "restaurantId": "{{restaurantAlphaId}}",
+      "reviewText": "Trying again",
+      "rating": 5
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Second review by the same reviewer returns 409", function () {
+          pm.response.to.have.status(409);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+          pm.expect(pm.response.json().detail).to.include('only one review')
+      });
+    language: text/javascript
+order: 1000

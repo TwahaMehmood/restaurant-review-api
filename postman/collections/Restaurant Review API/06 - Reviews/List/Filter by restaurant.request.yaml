@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews?restaurantId={{restaurantAlphaId}}"
+method: GET
+queryParams:
+  restaurantId: "{{restaurantAlphaId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Alpha has exactly its 2 reviews, newest first", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.totalElements).to.eql(2);
+          b.content.forEach(function (r) { pm.expect(r.restaurantId).to.eql(pm.environment.get('restaurantAlphaId')); });
+          pm.expect(b.content[0].reviewerId, 'newest first').to.eql(pm.environment.get('reviewer2Id'));
+          pm.expect(b.content[0]).to.include.keys(['id', 'restaurantId', 'reviewerId', 'reviewText', 'rating', 'createdAt']);
+      });
+    language: text/javascript
+order: 1000

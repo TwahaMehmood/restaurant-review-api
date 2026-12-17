@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -140,6 +141,151 @@ class RestaurantManagementIntegrationTests extends IntegrationTestBase {
     }
 
     @Test
+    void ownersCanPatchOneFieldWithoutResubmittingOtherFields() throws Exception {
+        String ownerToken = registerAndLogin(UserRole.OWNER);
+        String reviewerToken = registerAndLogin(UserRole.REVIEWER);
+        MvcResult createResult = mockMvc.perform(post("/api/v1/restaurants")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(restaurantBody("Original Bistro", "Original description.", 52.52, 13.405, null)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String restaurantId = objectMapper
+                .readTree(createResult.getResponse().getContentAsString())
+                .get("id")
+                .asString();
+        String patchBody = """
+                {"title":"Renamed Bistro"}
+                """;
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(patchBody))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + reviewerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(patchBody))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(patchBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Renamed Bistro"))
+                .andExpect(jsonPath("$.previewImageUrl").value("https://example.com/restaurant.jpg"))
+                .andExpect(jsonPath("$.description").value("Original description."))
+                .andExpect(jsonPath("$.latitude").value(52.52))
+                .andExpect(jsonPath("$.longitude").value(13.405))
+                .andExpect(jsonPath("$.address").value(nullValue()));
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+
+        for (String invalidPatchBody : new String[] {
+            "{\"title\":\"   \"}",
+            "{\"description\":\"   \"}",
+            "{\"previewImageUrl\":\"http://example.com/image.jpg\"}"
+        }) {
+            mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                            .header("Authorization", "Bearer " + ownerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidPatchBody))
+                    .andExpect(status().isBadRequest());
+        }
+
+        verifyNoInteractions(geocoder);
+    }
+
+    @Test
+    void patchHandlesLocationUpdatesAndAddressClearing() throws Exception {
+        String ownerToken = registerAndLogin(UserRole.OWNER);
+        when(geocoder.geocode("Old address")).thenReturn(new Coordinates(52.52, 13.405));
+        when(geocoder.geocode("New address")).thenReturn(new Coordinates(53.0, 14.0));
+        MvcResult createResult = mockMvc.perform(post("/api/v1/restaurants")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(restaurantBody("Location Bistro", "Description.", 52.52, 13.405, null)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String restaurantId = objectMapper
+                .readTree(createResult.getResponse().getContentAsString())
+                .get("id")
+                .asString();
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"address":"Old address"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.address").value("Old address"));
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"Address remains","address":null}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Address remains"))
+                .andExpect(jsonPath("$.address").value("Old address"));
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"address":""}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"address":" New address "}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.latitude").value(53.0))
+                .andExpect(jsonPath("$.longitude").value(14.0))
+                .andExpect(jsonPath("$.address").value("New address"));
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"latitude":51.5,"longitude":-0.12}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.latitude").value(51.5))
+                .andExpect(jsonPath("$.longitude").value(-0.12))
+                .andExpect(jsonPath("$.address").value(nullValue()));
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"latitude":51.5}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/v1/restaurants/{id}", restaurantId)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"latitude":51.5,"longitude":-0.12,"address":"Ambiguous address"}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(geocoder).geocode("Old address");
+        verify(geocoder).geocode("New address");
+    }
+
+    @Test
     void geocodesAddressesOnCreateAndUpdateAndReportsLookupFailures() throws Exception {
         String ownerToken = registerAndLogin(UserRole.OWNER);
         when(geocoder.geocode("Alexanderplatz, Berlin, Germany"))
@@ -254,6 +400,38 @@ class RestaurantManagementIntegrationTests extends IntegrationTestBase {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(restaurantBody("Invalid latitude", "Description.", 91.0, 13.405, null)))
                 .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(geocoder);
+    }
+
+    @Test
+    void unsupportedPostOnOpenApiDocumentReturnsMethodNotAllowed() throws Exception {
+        mockMvc.perform(post("/v3/api-docs"))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    void acceptsOnlyAbsoluteHttpsPreviewImageUrls() throws Exception {
+        String ownerToken = registerAndLogin(UserRole.OWNER);
+
+        for (String previewImageUrl : new String[] {
+            "javascript:alert(1)",
+            "http://example.com/image.jpg",
+            "https://"
+        }) {
+            String body = objectMapper.writeValueAsString(new RestaurantPayload(
+                    "Invalid image URL",
+                    previewImageUrl,
+                    "Restaurant description.",
+                    52.52,
+                    13.405,
+                    null));
+            mockMvc.perform(post("/api/v1/restaurants")
+                            .header("Authorization", "Bearer " + ownerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest());
+        }
 
         verifyNoInteractions(geocoder);
     }

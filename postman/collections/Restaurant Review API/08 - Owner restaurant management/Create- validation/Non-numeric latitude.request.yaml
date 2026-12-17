@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Temp {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": "north",
+      "longitude": 13.405
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Non-numeric latitude returns 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 13000

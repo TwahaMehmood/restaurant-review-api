@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/00000000-0000-0000-0000-000000000000"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Unknown id returns 404", function () {
+          pm.response.to.have.status(404);
+          var p = pm.response.json();
+          pm.expect(p).to.have.property('detail');
+          pm.expect(JSON.stringify(p)).to.not.match(/Exception|\bat com\.|SQLException|passwordHash/i);
+          pm.expect(pm.response.json().detail).to.eql('Restaurant was not found.');
+      });
+    language: text/javascript
+order: 2000

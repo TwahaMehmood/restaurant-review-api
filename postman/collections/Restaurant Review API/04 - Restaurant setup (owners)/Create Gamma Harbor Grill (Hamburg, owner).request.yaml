@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "title": "Gamma Harbor Grill {{runId}}",
+      "previewImageUrl": "https://example.com/img/temp.jpg",
+      "description": "A restaurant created by the Postman test suite.",
+      "latitude": 53.5511,
+      "longitude": 9.9937
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      function track(id, who) {
+          var l = JSON.parse(pm.environment.get('cleanupIds') || '[]');
+          l.push({ id: id, who: who });
+          pm.environment.set('cleanupIds', JSON.stringify(l));
+      }
+      pm.test("Create Gamma Harbor Grill (Hamburg, owner) - created", function () {
+          pm.response.to.have.status(201);
+          var r = pm.response.json();
+          pm.expect(r.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.expect(r).to.include.keys(['title', 'previewImageUrl', 'latitude', 'longitude', 'description', 'createdAt', 'updatedAt', 'averageRating', 'reviewCount']);
+          pm.expect(r.latitude).to.eql(53.5511);
+          pm.expect(r.longitude).to.eql(9.9937);
+          pm.expect(r.averageRating).to.eql(null);
+          pm.expect(r.reviewCount).to.eql(0);
+          pm.environment.set('restaurantGammaId', r.id);
+          track(r.id, 'owner');
+      });
+    language: text/javascript
+order: 3000

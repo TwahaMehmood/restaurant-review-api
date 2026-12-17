@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?page=abc"
+method: GET
+queryParams:
+  page: abc
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("page=abc returns 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 12000

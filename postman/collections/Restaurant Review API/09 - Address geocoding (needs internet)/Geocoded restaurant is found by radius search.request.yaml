@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title=Geo%20Alexanderplatz%20{{runId}}&latitude=52.5219&longitude=13.4132&radiusMiles=2"
+method: GET
+queryParams:
+  title: Geo%20Alexanderplatz%20{{runId}}
+  latitude: "52.5219"
+  longitude: "13.4132"
+  radiusMiles: "2"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Resolved coordinates place it near Alexanderplatz", function () {
+          pm.response.to.have.status(200);
+          if (pm.environment.get('geoId')) { pm.expect(pm.response.json().totalElements).to.eql(1); } else { pm.test.skip('Geocoder was unavailable'); }
+      });
+    language: text/javascript
+order: 3000

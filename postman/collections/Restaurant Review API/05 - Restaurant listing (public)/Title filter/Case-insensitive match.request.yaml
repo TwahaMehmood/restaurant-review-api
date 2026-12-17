@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants?title=alpha%20bistro%20{{runId}}"
+method: GET
+queryParams:
+  title: alpha%20bistro%20{{runId}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Lower-case query matches", function () {
+          pm.response.to.have.status(200);
+          var titles = pm.response.json().content.map(function (r) { return r.title; });
+          pm.expect(titles).to.have.lengthOf(1);
+          pm.expect(titles.some(function (t) { return t.indexOf("Alpha Bistro") !== -1; }), "Alpha Bistro" + " expected").to.be.true;
+      });
+    language: text/javascript
+order: 1000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: json
+  content: '{ "rating": '
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Malformed JSON returns 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 13000

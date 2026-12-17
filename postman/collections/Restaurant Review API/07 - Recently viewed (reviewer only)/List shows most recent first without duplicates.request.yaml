@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: Bearer {{reviewerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Alpha, Gamma, Beta in that order", function () {
+          pm.response.to.have.status(200);
+          var list = pm.response.json();
+          pm.expect(list).to.be.an("array");
+          var titles = list.map(function (v) { return v.restaurant.title; });
+          pm.expect(list).to.have.lengthOf(3);
+          pm.expect(titles[0]).to.include('Alpha');
+          pm.expect(titles[1]).to.include('Gamma');
+          pm.expect(titles[2]).to.include('Beta');
+          pm.expect(list[0]).to.have.property('viewedAt');
+          pm.expect(list[0].restaurant).to.include.keys(['id', 'title', 'previewImageUrl', 'latitude', 'longitude', 'description', 'averageRating', 'reviewCount']);
+          pm.expect(list[0].restaurant.averageRating).to.be.closeTo(3.5, 0.01);
+      });
+    language: text/javascript
+order: 8000

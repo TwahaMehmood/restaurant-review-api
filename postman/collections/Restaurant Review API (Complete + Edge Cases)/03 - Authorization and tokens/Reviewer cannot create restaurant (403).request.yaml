@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: text
+  content: '{"title":"Forbidden {{runId}}","previewImageUrl":"https://example.com/a.jpg","description":"desc","latitude":52.52,"longitude":13.405}'
+scripts:
+  - type: afterResponse
+    code: pm.test('403 Forbidden', () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 4000

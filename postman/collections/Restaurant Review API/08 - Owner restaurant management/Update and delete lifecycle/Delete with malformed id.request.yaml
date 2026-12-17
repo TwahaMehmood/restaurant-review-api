@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/abc"
+method: DELETE
+headers:
+  Authorization: Bearer {{ownerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Malformed id returns 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 17000

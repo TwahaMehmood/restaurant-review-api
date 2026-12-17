@@ -17,6 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -102,6 +104,38 @@ class RestaurantListingIntegrationTests extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements", is(1)))
                 .andExpect(jsonPath("$.content[0].title", is("Berlin Bistro")));
+    }
+
+    @Test
+    @Transactional
+    void includesRestaurantExactlyAtRadiusBoundary() {
+        double centerLatitude = 0.0;
+        double centerLongitude = 0.0;
+        double restaurantLatitude = 1.0;
+        double restaurantLongitude = 0.0;
+        createRestaurant("Boundary Restaurant", restaurantLatitude, restaurantLongitude);
+
+        double boundaryDistanceMeters = jdbcTemplate.queryForObject(
+                """
+                SELECT 6371000.0 * 2 * ASIN(SQRT(LEAST(1.0,
+                    POWER(SIN(RADIANS(? - ?) / 2), 2)
+                    + COS(RADIANS(?)) * COS(RADIANS(?))
+                    * POWER(SIN(RADIANS(? - ?) / 2), 2)
+                )))
+                """,
+                Double.class,
+                restaurantLatitude,
+                centerLatitude,
+                centerLatitude,
+                restaurantLatitude,
+                restaurantLongitude,
+                centerLongitude);
+
+        Page<Restaurant> restaurantsAtBoundary = restaurantRepository.findWithinRadius(
+                centerLatitude, centerLongitude, boundaryDistanceMeters, Pageable.unpaged());
+
+        assertEquals(1, restaurantsAtBoundary.getTotalElements());
+        assertEquals("Boundary Restaurant", restaurantsAtBoundary.getContent().get(0).getTitle());
     }
 
     @Test

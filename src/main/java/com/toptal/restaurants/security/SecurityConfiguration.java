@@ -44,6 +44,7 @@ public class SecurityConfiguration {
                         .hasRole("REVIEWER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/restaurants").hasRole("OWNER")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/restaurants/*").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/restaurants/*").hasRole("OWNER")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/restaurants/*").hasRole("OWNER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/reviews").hasRole("REVIEWER")
                         .anyRequest().denyAll())

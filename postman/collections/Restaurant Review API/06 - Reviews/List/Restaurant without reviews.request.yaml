@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews?restaurantId={{restaurantEpsilonId}}"
+method: GET
+queryParams:
+  restaurantId: "{{restaurantEpsilonId}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Empty page", function () {
+          pm.response.to.have.status(200);
+          var b = pm.response.json();
+          pm.expect(b).to.include.keys(['content', 'page', 'size', 'totalElements', 'totalPages', 'first', 'last']);
+          pm.expect(b.content).to.be.an("array");
+          pm.expect(b.totalElements).to.eql(0);
+      });
+    language: text/javascript
+order: 3000

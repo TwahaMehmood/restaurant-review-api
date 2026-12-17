@@ -1,0 +1,57 @@
+$kind: http-request
+name: "Ten-item limit: view 12 restaurants, list returns 10"
+url: "{{baseUrl}}/api/v1/me/recently-viewed"
+method: GET
+headers:
+  Authorization: Bearer {{reviewer2Token}}
+scripts:
+  - type: beforeRequest
+    code: |-
+      function track(id, who) {
+          var l = JSON.parse(pm.environment.get('cleanupIds') || '[]');
+          l.push({ id: id, who: who });
+          pm.environment.set('cleanupIds', JSON.stringify(l));
+      }
+      pm.environment.set('limitSetupError', '');
+      var base = pm.environment.get('baseUrl');
+      var runId = pm.environment.get('runId');
+      function send(o) { return new Promise(function (res, rej) { pm.sendRequest(o, function (e, r) { e ? rej(e) : res(r); }); }); }
+      function post(p, tok, body) {
+          var o = { url: base + p, method: 'POST', header: { Authorization: 'Bearer ' + tok } };
+          if (body) { o.header['Content-Type'] = 'application/json'; o.body = { mode: 'raw', raw: JSON.stringify(body) }; }
+          return send(o);
+      }
+      (async function () {
+          try {
+              for (var i = 1; i <= 12; i++) {
+                  var n = (i < 10 ? '0' : '') + i;
+                  var c = await post('/api/v1/restaurants', pm.environment.get('ownerToken'), { title: 'Limit ' + n + ' ' + runId, previewImageUrl: 'https://example.com/l.jpg', description: 'limit test', latitude: 10, longitude: 10 });
+                  if (c.code !== 201) { throw new Error('create ' + n + ' -> ' + c.code); }
+                  var id = c.json().id;
+                  track(id, 'owner');
+                  var v = await post('/api/v1/restaurants/' + id + '/views', pm.environment.get('reviewer2Token'));
+                  if (v.code !== 204) { throw new Error('view ' + n + ' -> ' + v.code); }
+              }
+          } catch (e) {
+              pm.environment.set('limitSetupError', String(e));
+          }
+      })();
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Setup created and viewed 12 restaurants", function () {
+          pm.expect(pm.environment.get('limitSetupError')).to.eql('');
+      });
+      pm.test("Only the 10 most recent are returned", function () {
+          pm.response.to.have.status(200);
+          var list = pm.response.json();
+          pm.expect(list).to.be.an("array");
+          var titles = list.map(function (v) { return v.restaurant.title; });
+          pm.expect(list).to.have.lengthOf(10);
+          pm.expect(titles[0]).to.include('Limit 12');
+          pm.expect(titles[9]).to.include('Limit 03');
+          pm.expect(titles.join('|')).to.not.include('Limit 01');
+          pm.expect(titles.join('|')).to.not.include('Limit 02');
+      });
+    language: text/javascript
+order: 14000

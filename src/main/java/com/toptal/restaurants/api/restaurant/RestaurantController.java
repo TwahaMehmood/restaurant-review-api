@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -64,6 +65,19 @@ public class RestaurantController {
             @Valid @RequestBody RestaurantUpsertRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         return restaurantService.update(id, request, UUID.fromString(jwt.getSubject()));
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(
+            summary = "Partially update a restaurant you own",
+            description = "Only supplied fields are updated; omitted or null fields are unchanged. "
+                    + "Update location with an address or both coordinates; an empty address clears the stored address.")
+    @SecurityRequirement(name = "bearerAuth")
+    public RestaurantResponse patch(
+            @PathVariable UUID id,
+            @Valid @RequestBody RestaurantPatchRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return restaurantService.patch(id, request, UUID.fromString(jwt.getSubject()));
     }
 
     @DeleteMapping("/{id}")

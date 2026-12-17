@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{reviewer2Email}}",
+      "password": "{{testPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Login second reviewer - token issued", function () {
+          pm.response.to.have.status(200);
+          var r = pm.response.json();
+          pm.expect(r.tokenType).to.eql('Bearer');
+          pm.expect(r.expiresIn).to.eql(3600);
+          pm.expect(r.user.role).to.eql('REVIEWER');
+          pm.expect(r.user.id).to.eql(pm.environment.get('reviewer2Id'));
+          pm.expect(r.accessToken.split('.')).to.have.lengthOf(3);
+          pm.expect(r).to.not.have.property('password');
+          pm.expect(r.user).to.not.have.property('passwordHash');
+          var payload = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(r.accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))));
+          pm.expect(payload.sub).to.eql(r.user.id);
+          pm.expect(payload.roles).to.eql(['REVIEWER']);
+          pm.expect(payload.exp - payload.iat).to.eql(3600);
+          pm.environment.set('reviewer2Token', r.accessToken);
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "restaurantId": "{{restaurantAlphaId}}",
+      "reviewText": "Great food and friendly staff.",
+      "rating": 5
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Review created", function () {
+          pm.response.to.have.status(201);
+          var r = pm.response.json();
+          pm.expect(r.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.expect(r.reviewerId).to.eql(pm.environment.get('reviewerId'));
+          pm.expect(r.rating).to.eql(5);
+          pm.expect(r).to.have.property('reviewText');
+          pm.expect(new Date(r.createdAt).getTime()).to.be.within(Date.now() - 600000, Date.now() + 600000);
+          pm.expect(r.restaurantId).to.eql(pm.environment.get('restaurantAlphaId'));
+          pm.expect(r.reviewText).to.eql('Great food and friendly staff.');
+          pm.environment.set('reviewId', r.id);
+      });
+    language: text/javascript
+order: 1000

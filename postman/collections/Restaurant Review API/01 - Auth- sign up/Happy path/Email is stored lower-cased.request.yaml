@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "UPPER-{{runId}}@EXAMPLE.COM",
+      "password": "{{testPassword}}",
+      "role": "REVIEWER"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Returned email is normalized to lower case", function () {
+          pm.response.to.have.status(201);
+          pm.expect(pm.response.json().email).to.eql('upper-' + pm.environment.get('runId') + '@example.com');
+      });
+    language: text/javascript
+order: 5000

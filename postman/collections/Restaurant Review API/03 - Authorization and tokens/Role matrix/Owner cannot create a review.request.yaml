@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{ownerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "restaurantId": "{{restaurantAlphaId}}",
+      "reviewText": "Great food and friendly staff.",
+      "rating": 5
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Owner gets 403", function () {
+          pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 3000

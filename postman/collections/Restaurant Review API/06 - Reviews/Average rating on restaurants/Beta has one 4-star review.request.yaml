@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/restaurants/{{restaurantBetaId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Average 4 over 1 review", function () {
+          pm.response.to.have.status(200);
+          var r = pm.response.json();
+          pm.expect(r.averageRating).to.be.closeTo(4, 0.01);
+          pm.expect(r.reviewCount).to.eql(1);
+      });
+    language: text/javascript
+order: 2000

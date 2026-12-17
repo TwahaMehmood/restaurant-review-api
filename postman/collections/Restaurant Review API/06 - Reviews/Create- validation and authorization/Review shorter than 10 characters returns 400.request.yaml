@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{reviewerToken}}
+body:
+  type: text
+  content: '{"restaurantId":"{{restaurantBetaId}}","reviewText":"A","rating":4}'
+scripts:
+  - type: afterResponse
+    code: pm.test('400 on review shorter than 10 non-whitespace characters', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 17000

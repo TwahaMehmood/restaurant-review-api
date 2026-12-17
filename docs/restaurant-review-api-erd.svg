@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1480" viewBox="0 0 1440 1480" role="img" aria-labelledby="title description">
+  <title id="title">Restaurant Review API database ER diagram</title>
+  <desc id="description">PostgreSQL schema with app users, restaurants, reviews, recently viewed restaurants, and audit events.</desc>
+  <defs>
+    <style>
+      text { fill: #183247; font-family: "Segoe UI", Arial, sans-serif; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #536b7d; }
+      .table { fill: #ffffff; stroke: #8ca4b6; stroke-width: 1.5; }
+      .table-header { fill: #174a68; }
+      .table-name { fill: #ffffff; font-size: 18px; font-weight: 700; }
+      .table-kind { fill: #d7e8f2; font-size: 12px; }
+      .field { font-family: Consolas, "Courier New", monospace; font-size: 13px; }
+      .key { font-size: 10px; font-weight: 700; fill: #087e8b; }
+      .constraint { fill: #536b7d; font-size: 11px; }
+      .relationship { fill: none; stroke: #54788e; stroke-width: 2; }
+      .cardinality { fill: #174a68; font-size: 12px; font-weight: 700; }
+      .note-panel { fill: #eef5f8; stroke: #b6c8d3; stroke-width: 1.2; }
+      .note-title { font-size: 16px; font-weight: 700; }
+      .note { font-size: 13px; }
+      .legend { font-size: 12px; fill: #536b7d; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="1480" fill="#f7fafc"/>
+  <text class="title" x="60" y="52">Restaurant Review API — Database ER Diagram</text>
+  <text class="subtitle" x="60" y="80">PostgreSQL schema · derived from V1__create_app_users.sql</text>
+  <text class="legend" x="1020" y="52">PK primary key · FK foreign key · UQ unique</text>
+  <text class="legend" x="1020" y="73">Solid lines show FK relationships; labels show endpoint cardinality.</text>
+
+  <g class="relationship">
+    <path d="M 570 325 L 570 395 L 270 395 L 270 490"/>
+    <path d="M 720 325 L 720 490"/>
+    <path d="M 870 325 L 870 405 L 1150 405 L 1150 490"/>
+    <path d="M 480 665 L 510 665"/>
+    <path d="M 480 820 L 1400 820 L 1400 600 L 1380 600"/>
+    <path d="M 520 220 L 25 220 L 25 1080 L 510 1080"/>
+  </g>
+
+  <g>
+    <text class="cardinality" x="580" y="350">1</text>
+    <text class="cardinality" x="280" y="480">0..*</text>
+    <text class="cardinality" x="730" y="350">1</text>
+    <text class="cardinality" x="730" y="480">0..*</text>
+    <text class="cardinality" x="880" y="350">1</text>
+    <text class="cardinality" x="1160" y="480">0..*</text>
+    <text class="cardinality" x="440" y="480">1</text>
+    <text class="cardinality" x="484" y="480">0..*</text>
+    <text class="cardinality" x="440" y="875">1</text>
+    <text class="cardinality" x="1386" y="590">0..*</text>
+    <text class="cardinality" x="460" y="208">0..*</text>
+    <text class="cardinality" x="475" y="1075">0..1</text>
+  </g>
+
+  <g>
+    <rect class="table" x="520" y="100" width="400" height="225" rx="8"/>
+    <path class="table-header" d="M 528 100 H 912 Q 920 100 920 108 V 145 H 520 V 108 Q 520 100 528 100 Z"/>
+    <text class="table-name" x="540" y="127">app_users</text>
+    <text class="table-kind" x="820" y="127">ACCOUNT</text>
+    <text class="field" x="540" y="170"><tspan class="key">PK</tspan><tspan dx="10">id UUID NOT NULL</tspan></text>
+    <text class="field" x="540" y="203"><tspan class="key">UQ</tspan><tspan dx="10">email VARCHAR(254) NOT NULL</tspan></text>
+    <text class="field" x="540" y="236"><tspan class="key">—</tspan><tspan dx="10">password_hash VARCHAR(100) NOT NULL</tspan></text>
+    <text class="field" x="540" y="269"><tspan class="key">—</tspan><tspan dx="10">role VARCHAR(16) NOT NULL</tspan></text>
+    <text class="field" x="540" y="302"><tspan class="key">—</tspan><tspan dx="10">created_at TIMESTAMPTZ NOT NULL</tspan></text>
+  </g>
+
+  <g>
+    <rect class="table" x="60" y="490" width="420" height="365" rx="8"/>
+    <path class="table-header" d="M 68 490 H 472 Q 480 490 480 498 V 535 H 60 V 498 Q 60 490 68 490 Z"/>
+    <text class="table-name" x="80" y="518">restaurants</text>
+    <text class="table-kind" x="371" y="518">BUSINESS</text>
+    <text class="field" x="80" y="560"><tspan class="key">PK</tspan><tspan dx="10">id UUID NOT NULL</tspan></text>
+    <text class="field" x="80" y="591"><tspan class="key">FK</tspan><tspan dx="10">owner_id UUID NOT NULL</tspan></text>
+    <text class="field" x="80" y="622"><tspan class="key">—</tspan><tspan dx="10">title VARCHAR(200) NOT NULL</tspan></text>
+    <text class="field" x="80" y="653"><tspan class="key">—</tspan><tspan dx="10">preview_image_url TEXT NOT NULL</tspan></text>
+    <text class="field" x="80" y="684"><tspan class="key">—</tspan><tspan dx="10">latitude DOUBLE PRECISION [-90, 90]</tspan></text>
+    <text class="field" x="80" y="715"><tspan class="key">—</tspan><tspan dx="10">longitude DOUBLE PRECISION [-180, 180]</tspan></text>
+    <text class="field" x="80" y="746"><tspan class="key">—</tspan><tspan dx="10">description TEXT NOT NULL</tspan></text>
+    <text class="field" x="80" y="777"><tspan class="key">—</tspan><tspan dx="10">address VARCHAR(500) NULL</tspan></text>
+    <text class="field" x="80" y="808"><tspan class="key">—</tspan><tspan dx="10">created_at TIMESTAMPTZ NOT NULL</tspan></text>
+    <text class="field" x="80" y="839"><tspan class="key">—</tspan><tspan dx="10">updated_at TIMESTAMPTZ NOT NULL</tspan></text>
+  </g>
+
+  <g>
+    <rect class="table" x="510" y="490" width="420" height="273" rx="8"/>
+    <path class="table-header" d="M 518 490 H 922 Q 930 490 930 498 V 535 H 510 V 498 Q 510 490 518 490 Z"/>
+    <text class="table-name" x="530" y="518">reviews</text>
+    <text class="table-kind" x="824" y="518">USER CONTENT</text>
+    <text class="field" x="530" y="560"><tspan class="key">PK</tspan><tspan dx="10">id UUID NOT NULL</tspan></text>
+    <text class="field" x="530" y="595"><tspan class="key">FK</tspan><tspan dx="10">restaurant_id UUID NOT NULL</tspan></text>
+    <text class="field" x="530" y="630"><tspan class="key">FK</tspan><tspan dx="10">reviewer_id UUID NOT NULL</tspan></text>
+    <text class="field" x="530" y="665"><tspan class="key">—</tspan><tspan dx="10">review_text TEXT NOT NULL</tspan></text>
+    <text class="field" x="530" y="700"><tspan class="key">—</tspan><tspan dx="10">rating SMALLINT CHECK [1, 5]</tspan></text>
+    <text class="field" x="530" y="735"><tspan class="key">—</tspan><tspan dx="10">created_at TIMESTAMPTZ NOT NULL</tspan></text>
+  </g>
+
+  <g>
+    <rect class="table" x="960" y="490" width="420" height="205" rx="8"/>
+    <path class="table-header" d="M 968 490 H 1372 Q 1380 490 1380 498 V 535 H 960 V 498 Q 960 490 968 490 Z"/>
+    <text class="table-name" x="980" y="518">recently_viewed_restaurants</text>
+    <text class="field" x="980" y="560"><tspan class="key">PK</tspan><tspan dx="10">id UUID NOT NULL</tspan></text>
+    <text class="field" x="980" y="592"><tspan class="key">FK</tspan><tspan dx="10">reviewer_id UUID NOT NULL</tspan></text>
+    <text class="field" x="980" y="624"><tspan class="key">FK</tspan><tspan dx="10">restaurant_id UUID NOT NULL</tspan></text>
+    <text class="field" x="980" y="656"><tspan class="key">—</tspan><tspan dx="10">viewed_at TIMESTAMPTZ NOT NULL</tspan></text>
+  </g>
+
+  <g>
+    <rect class="table" x="510" y="960" width="420" height="262" rx="8"/>
+    <path class="table-header" d="M 518 960 H 922 Q 930 960 930 968 V 1005 H 510 V 968 Q 510 960 518 960 Z"/>
+    <text class="table-name" x="530" y="988">audit_events</text>
+    <text class="table-kind" x="835" y="988">AUDIT LOG</text>
+    <text class="field" x="530" y="1030"><tspan class="key">PK</tspan><tspan dx="10">id UUID NOT NULL</tspan></text>
+    <text class="field" x="530" y="1061"><tspan class="key">FK</tspan><tspan dx="10">actor_user_id UUID NULL</tspan></text>
+    <text class="field" x="530" y="1092"><tspan class="key">—</tspan><tspan dx="10">occurred_at TIMESTAMPTZ NOT NULL</tspan></text>
+    <text class="field" x="530" y="1123"><tspan class="key">—</tspan><tspan dx="10">action VARCHAR(48) NOT NULL</tspan></text>
+    <text class="field" x="530" y="1154"><tspan class="key">—</tspan><tspan dx="10">target_type VARCHAR(32) NOT NULL</tspan></text>
+    <text class="field" x="530" y="1185"><tspan class="key">—</tspan><tspan dx="10">target_id UUID NOT NULL</tspan></text>
+    <text class="field" x="530" y="1216"><tspan class="key">—</tspan><tspan dx="10">correlation_id VARCHAR(128) NULL</tspan></text>
+  </g>
+
+  <rect class="note-panel" x="60" y="1280" width="1320" height="150" rx="8"/>
+  <text class="note-title" x="82" y="1312">Constraints and design notes</text>
+  <text class="note" x="82" y="1340">Reviews enforce one review per reviewer per restaurant: UNIQUE (restaurant_id, reviewer_id); rating is constrained to 1–5.</text>
+  <text class="note" x="82" y="1365">Recently viewed rows are unique per reviewer/restaurant. User and restaurant deletions cascade to their dependent rows.</text>
+  <text class="note" x="82" y="1390">Deleting a user sets audit_events.actor_user_id to NULL. target_id is polymorphic (not a foreign key).</text>
+  <text class="note" x="82" y="1415">Indexes support owner/location filtering, trigram title search, recent reviews/views, and audit actor/target/correlation lookups.</text>
+</svg>
